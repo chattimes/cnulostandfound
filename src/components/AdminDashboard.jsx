@@ -270,9 +270,8 @@ export default function AdminDashboard({
             <div className="h-52 overflow-y-auto bg-slate-50 rounded-lg p-3 space-y-2.5 border border-slate-200 text-sm">
               {adminChatMessages.filter(m => m.sender !== 'system').map(m => (
                 <div key={m.id} className={`flex flex-col ${m.sender === 'user' ? 'items-start' : 'items-end'}`}>
-                  <div className={`px-3 py-2 rounded-xl max-w-[85%] text-sm leading-relaxed ${
-                    m.sender === 'user' ? 'bg-white border border-slate-200 text-slate-800' : 'bg-[#006838] text-white'
-                  }`}>
+                  <div className={`px-3 py-2 rounded-xl max-w-[85%] text-sm leading-relaxed ${m.sender === 'user' ? 'bg-white border border-slate-200 text-slate-800' : 'bg-[#006838] text-white'
+                    }`}>
                     <span className="text-xs opacity-75 block mb-0.5 font-bold">
                       {m.sender === 'user' ? '학생 문의' : `${adminCollege} 담당자`}
                     </span>
@@ -323,11 +322,10 @@ export default function AdminDashboard({
                   <button
                     key={tab.key}
                     onClick={() => setStatusFilter(tab.key)}
-                    className={`px-3 py-1.5 text-sm font-semibold rounded-md transition ${
-                      statusFilter === tab.key
+                    className={`px-3 py-1.5 text-sm font-semibold rounded-md transition ${statusFilter === tab.key
                         ? 'bg-[#006838] text-white'
                         : 'text-slate-600 hover:text-slate-900'
-                    }`}
+                      }`}
                   >
                     {tab.label}
                   </button>
@@ -349,11 +347,10 @@ export default function AdminDashboard({
                   return (
                     <div
                       key={item.id}
-                      className={`p-4 rounded-xl border transition flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 ${
-                        isReturned ? 'bg-slate-50 border-slate-200 opacity-80' :
-                        isDisposed ? 'bg-rose-50/40 border-rose-200 opacity-70' :
-                        'bg-white border-slate-200 hover:border-slate-300'
-                      }`}
+                      className={`p-4 rounded-xl border transition flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 ${isReturned ? 'bg-slate-50 border-slate-200 opacity-80' :
+                          isDisposed ? 'bg-rose-50/40 border-rose-200 opacity-70' :
+                            'bg-white border-slate-200 hover:border-slate-300'
+                        }`}
                     >
                       <div className="flex items-center space-x-3.5 min-w-0">
                         <div className="w-16 h-16 rounded-lg shrink-0 overflow-hidden bg-slate-100 border border-slate-200">
@@ -365,12 +362,11 @@ export default function AdminDashboard({
                             <span className="text-xs font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded">
                               {item.id}
                             </span>
-                            <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${
-                              isReturned ? 'bg-slate-800 text-white' :
-                              isDisposed ? 'bg-rose-600 text-white' :
-                              item.daysRemaining <= 5 ? 'bg-rose-100 text-rose-700' :
-                              'bg-slate-100 text-slate-800'
-                            }`}>
+                            <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${isReturned ? 'bg-slate-800 text-white' :
+                                isDisposed ? 'bg-rose-600 text-white' :
+                                  item.daysRemaining <= 5 ? 'bg-rose-100 text-rose-700' :
+                                    'bg-slate-100 text-slate-800'
+                              }`}>
                               {isReturned ? '수령 완료(반환)' : isDisposed ? '폐기 처리됨' : formatDaysRemainingLabel(item.daysRemaining)}
                             </span>
                             <span className="text-xs font-medium text-slate-500">
