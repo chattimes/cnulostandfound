@@ -1,5 +1,5 @@
 import { COLLEGES } from "../data/colleges";
-import { SAMPLE_DAYS_BY_ID } from "../data/mockData";
+import { SAMPLE_DAYS_BY_ID, getInitialLostItems } from "../data/mockData";
 import {
   computeDaysRemaining,
   getDateDaysAgo,
@@ -39,7 +39,11 @@ export function resolveCollegeFromLegacyItem(item) {
 
 export function migrateStoredItems(rawItems) {
   if (!Array.isArray(rawItems)) return [];
-  return rawItems.map((item) => {
+
+  // 예전 버전(학생회관 보관)에서 저장된 데이터인지 확인한다.
+  const isLegacyData = rawItems.some((item) => item && !COLLEGES.includes(item.storageHub));
+
+  const migrated = rawItems.map((item) => {
     const resolvedCollege = resolveCollegeFromLegacyItem(item);
 
     // Built-in sample items always keep their intended remaining days & matching foundDate relative to today
@@ -61,6 +65,15 @@ export function migrateStoredItems(rawItems) {
       daysRemaining: computedDays
     };
   });
+
+  if (!isLegacyData) return migrated;
+
+  // 예전 데이터에는 이후 추가된 샘플(단과대별 1개)이 없으므로, 없는 것만 뒤에 덧붙인다.
+  const storedIds = new Set(migrated.map((item) => item.id));
+  const addedSamples = getInitialLostItems().filter(
+    (sample) => !SAMPLE_SIX_COLLEGE_MAP[sample.id] && !storedIds.has(sample.id)
+  );
+  return [...migrated, ...addedSamples];
 }
 
 export function getCurrentTimeString() {
