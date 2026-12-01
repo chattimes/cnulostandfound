@@ -8,38 +8,13 @@ import ItemDetailModal from './components/ItemDetailModal';
 import BottomNav from './components/BottomNav';
 import AdminDashboard from './components/AdminDashboard';
 import { INITIAL_LOST_ITEMS } from './data/mockData';
+import { COLLEGES } from './data/colleges';
+import {
+  migrateStoredItems,
+  getCollegeMessages,
+  getCurrentTimeString
+} from './utils/storageMigration';
 import { BellRing, RotateCcw } from 'lucide-react';
-
-const DEFAULT_MESSAGES = {
-  "제1학생회관": [
-    {
-      id: 1,
-      sender: "system",
-      text: "🛡️ 개인정보 보호 안내: 본 채팅방에서는 주민등록번호, 계좌번호 등 민감 정보를 일절 요구하지 않습니다.",
-      time: "오전 10:00"
-    },
-    {
-      id: 2,
-      sender: "admin",
-      text: "안녕하세요! 제1학생회관 통합분실물보관실입니다 (인문·사회·자연대 권역 담당). 찾으시는 물품이 있으시거나 수령 관련 문의사항이 있으시면 편하게 남겨주세요 😊",
-      time: "오전 10:01"
-    }
-  ],
-  "제2학생회관": [
-    {
-      id: 1,
-      sender: "system",
-      text: "🛡️ 개인정보 보호 안내: 본 채팅방에서는 주민등록번호, 계좌번호 등 민감 정보를 일절 요구하지 않습니다.",
-      time: "오전 10:00"
-    },
-    {
-      id: 2,
-      sender: "admin",
-      text: "반갑습니다! 제2학생회관 통합분실물보관실입니다 (공과·경영·농생대 권역 담당). 습득물 확인 및 방문 수령 절차를 실시간으로 안내해 드립니다.",
-      time: "오전 10:01"
-    }
-  ]
-};
 
 export default function App() {
   // Mode: 'student' (Default) | 'admin' (B2B Showcase)
@@ -51,33 +26,38 @@ export default function App() {
   const [activeTab, setActiveTab] = useState("search");
   const [noticeOpen, setNoticeOpen] = useState(true);
 
-  // Lost Items Data from localStorage or Initial
+  // Lost Items Data from localStorage or Initial (with legacy migration)
   const [items, setItems] = useState(() => {
     try {
       const saved = localStorage.getItem("cnu_lost_items");
-      if (saved) return JSON.parse(saved);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) return migrateStoredItems(parsed);
+      }
     } catch (e) {
       console.error(e);
     }
     return INITIAL_LOST_ITEMS;
   });
 
-  // Messages Data from localStorage or Default
+  // Messages Data from localStorage or empty map (preserving legacy keys untouched)
   const [messages, setMessages] = useState(() => {
     try {
       const saved = localStorage.getItem("cnu_chat_messages");
-      if (saved) return JSON.parse(saved);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed && typeof parsed === "object") return parsed;
+      }
     } catch (e) {
       console.error(e);
     }
-    return DEFAULT_MESSAGES;
+    return {};
   });
 
   // Filter states
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedHub, setSelectedHub] = useState("전체");
   const [selectedCategory, setSelectedCategory] = useState("전체");
-  const [selectedArea, setSelectedArea] = useState("전체 구역");
 
   // Selected item for modal
   const [selectedItem, setSelectedItem] = useState(null);
@@ -86,7 +66,7 @@ export default function App() {
   const [toastMessage, setToastMessage] = useState(null);
 
   // Chat states
-  const [activeChatHub, setActiveChatHub] = useState("제1학생회관");
+  const [activeChatHub, setActiveChatHub] = useState("");
   const [attachedItem, setAttachedItem] = useState(null);
   const [chatInput, setChatInput] = useState("");
   const [isTyping, setIsTyping] = useState(false);
@@ -113,24 +93,21 @@ export default function App() {
 
   // Reset Demo Data
   const handleResetData = () => {
-    if (window.confirm("시연 데이터를 초기 6개 데이터와 기본 메시지로 리셋하시겠습니까?")) {
+    if (window.confirm("시연 데이터를 초기 상태로 리셋하시겠습니까?")) {
       localStorage.removeItem("cnu_lost_items");
       localStorage.removeItem("cnu_chat_messages");
       setItems(INITIAL_LOST_ITEMS);
-      setMessages(DEFAULT_MESSAGES);
+      setMessages({});
       setAttachedItem(null);
       setSelectedItem(null);
-      showToast("🔄 시연 데이터가 초기 상태로 성공적으로 복원되었습니다.");
+      showToast("시연 데이터가 초기 상태로 복원되었습니다.");
     }
   };
 
   // Filtered items
   const filteredItems = useMemo(() => {
       return items.filter((item) => {
-        const matchHub = selectedHub === "전체" ||
-          item.storageHub === selectedHub ||
-          item.buildingArea === selectedHub ||
-          (selectedHub === "경영대학" && item.buildingArea === "경영대학/경제학부");
+        const matchHub = selectedHub === "전체" || item.storageHub === selectedHub;
         const matchCategory = selectedCategory === "전체" || item.category === selectedCategory;
         const matchQuery = searchQuery.trim() === "" ||
           item.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -143,14 +120,13 @@ export default function App() {
 
   // Handle claim item from modal
   const handleClaimItem = (item) => {
-    const targetHub = item.storageHub;
+    const targetHub = COLLEGES.includes(item.storageHub) ? item.storageHub : "인문대학";
     setActiveChatHub(targetHub);
     setAttachedItem(item);
     setSelectedItem(null);
     setActiveTab("chat");
 
-    const now = new Date();
-    const timeStr = `${now.getHours() < 12 ? '오전' : '오후'} ${now.getHours() % 12 || 12}:${String(now.getMinutes()).padStart(2, '0')}`;
+    const timeStr = getCurrentTimeString();
 
     const claimMsg = {
       id: Date.now(),
@@ -160,15 +136,18 @@ export default function App() {
       attachedItem: item
     };
 
-    setMessages((prev) => ({
-      ...prev,
-      [targetHub]: [...prev[targetHub], claimMsg]
-    }));
+    setMessages((prev) => {
+      const existing = getCollegeMessages(prev, targetHub);
+      return {
+        ...prev,
+        [targetHub]: [...existing, claimMsg]
+      };
+    });
 
     setIsTyping(true);
     setTimeout(() => {
       setIsTyping(false);
-      const replyTime = `${now.getHours() < 12 ? '오전' : '오후'} ${now.getHours() % 12 || 12}:${String(now.getMinutes()).padStart(2, '0')}`;
+      const replyTime = getCurrentTimeString();
 
       let specificHint = "";
       if (item.category === "지갑/카드") {
@@ -182,24 +161,27 @@ export default function App() {
       const botReply = {
         id: Date.now() + 1,
         sender: "admin",
-        text: `안녕하세요 학생님! ${targetHub} 1층 통합보관소 관리자입니다.\n\n해당 물품([${item.title}])은 현재 안전하게 금고에 보관 중입니다. 🔒\n\n📌 본인 확인을 위해:\n${specificHint}\n\n확인되면 평일 10:00~18:00 사이에 ${targetHub} 1층 통합보관실로 학생증을 지참하여 방문해 주시면 즉시 수령증 작성 후 전달해 드립니다!`,
+        text: `안녕하세요. ${targetHub} 분실물 담당자입니다. 해당 물품([${item.title}])은 ${targetHub}에서 보관 중입니다.\n\n본인 확인을 위해:\n${specificHint}\n\n확인되면 방문하실 날짜와 시간을 이 채팅으로 알려 주세요. 학생증을 지참해 방문하시면 수령증 작성 후 전달해 드립니다.`,
         time: replyTime
       };
 
-      setMessages((prev) => ({
-        ...prev,
-        [targetHub]: [...prev[targetHub], botReply]
-      }));
+      setMessages((prev) => {
+        const existing = getCollegeMessages(prev, targetHub);
+        return {
+          ...prev,
+          [targetHub]: [...existing, botReply]
+        };
+      });
   }, 1100);
 };
 
 // Handle student send message
 const handleSendMessage = (customText = null) => {
+  const targetCollege = COLLEGES.includes(activeChatHub) ? activeChatHub : "";
   const textToSend = customText || chatInput.trim();
-  if (!textToSend) return;
+  if (!targetCollege || !textToSend) return;
 
-  const now = new Date();
-  const timeStr = `${now.getHours() < 12 ? '오전' : '오후'} ${now.getHours() % 12 || 12}:${String(now.getMinutes()).padStart(2, '0')}`;
+  const timeStr = getCurrentTimeString();
 
   const userMsg = {
     id: Date.now(),
@@ -208,21 +190,24 @@ const handleSendMessage = (customText = null) => {
     time: timeStr
   };
 
-  setMessages((prev) => ({
-    ...prev,
-    [activeChatHub]: [...prev[activeChatHub], userMsg]
-  }));
+  setMessages((prev) => {
+    const existing = getCollegeMessages(prev, targetCollege);
+    return {
+      ...prev,
+      [targetCollege]: [...existing, userMsg]
+    };
+  });
 
   if (!customText) setChatInput("");
 
   setIsTyping(true);
   setTimeout(() => {
     setIsTyping(false);
-    const replyTime = `${now.getHours() < 12 ? '오전' : '오후'} ${now.getHours() % 12 || 12}:${String(now.getMinutes()).padStart(2, '0')}`;
+    const replyTime = getCurrentTimeString();
 
     let replyText = "";
-    if (textToSend.includes("지금 방문") || textToSend.includes("수령 가능한가요")) {
-      replyText = `네, 학생님! ${activeChatHub} 보관소는 평일 10:00 ~ 18:00 (점심시간 12:00~13:00 제외) 동안 정상 운영 중입니다. 방문 시 학생증(모바일 학생증 가능) 또는 신분증을 꼭 지참해 주세요!`;
+    if (textToSend.includes("지금 방문") || textToSend.includes("수령 가능한가요") || textToSend.includes("방문") || textToSend.includes("수령 가능한")) {
+      replyText = `방문하실 날짜와 시간을 이 채팅으로 알려 주시면 ${targetCollege} 담당자가 확인해 답변드립니다. 방문하실 때 학생증(모바일 학생증 가능) 또는 신분증을 꼭 지참해 주세요.`;
     } else if (textToSend.includes("본인 확인") || textToSend.includes("어떻게 하나요")) {
       replyText = `개인정보보호를 위해 채팅상에서는 주민번호를 요구하지 않습니다. 물품 외관의 미세 흠집, 잠금화면 사진, 결제 영수증 또는 학생증 이름 대조를 통해 현장에서 안전하게 1분 내로 확인해 드립니다.`;
     } else if (textToSend.includes("연장") || textToSend.includes("기간")) {
@@ -230,7 +215,7 @@ const handleSendMessage = (customText = null) => {
     } else if (textToSend.includes("대리 수령")) {
       replyText = `대리 수령의 경우 본인의 위임 동의 메시지 캡처와 대리인의 학생증이 필요합니다. 방문 전 대리인 성함을 채팅으로 미리 남겨주시면 확인 후 인도해 드립니다.`;
     } else {
-      replyText = `문의해 주셔서 감사합니다! ${activeChatHub} 관리자가 학생님의 메시지를 확인했습니다. 확인 후 신속하게 처리해 드릴 예정이며, 급한 문의는 1층 관리실(내선 062-530-XXXX)로 즉시 방문해 주셔도 됩니다.`;
+      replyText = `문의해 주셔서 감사합니다. ${targetCollege} 담당자가 메시지를 확인했습니다. 확인 후 이 채팅으로 답변드리겠습니다.`;
     }
 
     const botReply = {
@@ -240,10 +225,13 @@ const handleSendMessage = (customText = null) => {
       time: replyTime
     };
 
-    setMessages((prev) => ({
-      ...prev,
-      [activeChatHub]: [...prev[activeChatHub], botReply]
-    }));
+    setMessages((prev) => {
+      const existing = getCollegeMessages(prev, targetCollege);
+      return {
+        ...prev,
+        [targetCollege]: [...existing, botReply]
+      };
+    });
 }, 1000);
   };
 
@@ -259,18 +247,20 @@ const handleUpdateStatus = (id, newStatus) => {
 
 // Handle Admin Send Message to Student
 const handleAdminSendMessage = (hub, text) => {
-  const now = new Date();
-  const timeStr = `${now.getHours() < 12 ? '오전' : '오후'} ${now.getHours() % 12 || 12}:${String(now.getMinutes()).padStart(2, '0')}`;
+  const timeStr = getCurrentTimeString();
   const adminMsg = {
     id: Date.now(),
     sender: "admin",
     text,
     time: timeStr
   };
-  setMessages((prev) => ({
-    ...prev,
-    [hub]: [...prev[hub], adminMsg]
-  }));
+  setMessages((prev) => {
+    const existing = getCollegeMessages(prev, hub);
+    return {
+      ...prev,
+      [hub]: [...existing, adminMsg]
+    };
+  });
 };
 
 return (
@@ -325,8 +315,6 @@ return (
                     setSelectedHub={setSelectedHub}
                     selectedCategory={selectedCategory}
                     setSelectedCategory={setSelectedCategory}
-                    selectedArea={selectedArea}
-                    setSelectedArea={setSelectedArea}
                     filteredItems={filteredItems}
                     onSelectItem={(item) => setSelectedItem(item)}
                     onGoToGuide={() => setActiveTab("guide")}

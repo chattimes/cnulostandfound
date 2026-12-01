@@ -6,7 +6,7 @@ import {
 } from 'lucide-react';
 import { CATEGORIES } from '../data/mockData';
 import { COLLEGES } from '../data/colleges';
-import ItemIllustration from './ItemIllustration';
+import ItemThumbnail from './ItemThumbnail';
 
 export default function SearchTab({
   searchQuery,
@@ -15,8 +15,6 @@ export default function SearchTab({
   setSelectedHub,
   selectedCategory,
   setSelectedCategory,
-  selectedArea,
-  setSelectedArea,
   filteredItems,
   onSelectItem,
   onGoToGuide
@@ -170,7 +168,7 @@ export default function SearchTab({
                 <div>
                   {/* Top Vector Illustration (No External Unsplash URLs!) */}
                   <div className="w-full aspect-[4/3] rounded-2xl overflow-hidden bg-slate-100 relative mb-3 border border-slate-100">
-                    <ItemIllustration item={item} />
+                    <ItemThumbnail item={item} />
 
                     {/* Floating Status Badges over Illustration */}
                     <div className="absolute top-2 left-2 flex items-center space-x-1 z-20">
@@ -222,7 +220,7 @@ export default function SearchTab({
                 <div className="mt-4 pt-2.5 border-t border-slate-100 flex items-center justify-between">
                   <span className="text-xs font-bold text-[#006838] flex items-center space-x-1 truncate">
                     <Building className="w-3.5 h-3.5 shrink-0" />
-                    <span>{item.storageHub} 1층</span>
+                    <span>{item.storageHub} 보관</span>
                   </span>
                   <span className="text-xs text-slate-400 group-hover:text-[#006838] font-bold flex items-center">
                     상세보기 <ChevronRight className="w-3.5 h-3.5 ml-0.5" />

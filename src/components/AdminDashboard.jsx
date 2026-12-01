@@ -6,7 +6,8 @@ import {
 } from 'lucide-react';
 import { CATEGORIES } from '../data/mockData';
 import { COLLEGES } from '../data/colleges';
-import ItemIllustration from './ItemIllustration';
+import ItemThumbnail from './ItemThumbnail';
+import { getCollegeMessages } from '../utils/storageMigration';
 
 export default function AdminDashboard({
   items,
@@ -23,7 +24,7 @@ export default function AdminDashboard({
   const [newCategory, setNewCategory] = useState("지갑/카드");
   const [newPlace, setNewPlace] = useState("");
   const [newArea, setNewArea] = useState("인문대학");
-  const [newHub, setNewHub] = useState("제1학생회관");
+  const [newHub, setNewHub] = useState("인문대학");
   const [newDesc, setNewDesc] = useState("");
   const [newIsBlurred, setNewIsBlurred] = useState(true);
 
@@ -51,9 +52,7 @@ export default function AdminDashboard({
       title: newTitle.trim(),
       category: newCategory,
       place: newPlace.trim(),
-      buildingArea: newArea,
       storageHub: newHub,
-      storageLocation: `${newHub} 1층 통합보관소`,
       foundDate: new Date().toISOString().slice(0, 10),
       daysRemaining: 14,
       isBlurred: newIsBlurred,
@@ -73,12 +72,15 @@ export default function AdminDashboard({
     setNewDesc("");
   };
 
+  const adminChatCollege = COLLEGES.includes(activeAdminChatHub) ? activeAdminChatHub : "인문대학";
+  const adminChatMessages = getCollegeMessages(messages, adminChatCollege);
+
   const handleSendAdminReply = (e) => {
     e.preventDefault();
     if (!adminInput.trim()) return;
-    onAdminSendMessage(activeAdminChatHub, adminInput.trim());
+    onAdminSendMessage(adminChatCollege, adminInput.trim());
     setAdminInput("");
-    showToast(`📨 ${activeAdminChatHub} 관리자 답변이 학생에게 실시간 전송되었습니다.`);
+    showToast(`📨 ${adminChatCollege} 관리자 답변이 학생에게 실시간 전송되었습니다.`);
   };
 
   const filteredItems = items.filter(it => {
@@ -232,14 +234,15 @@ export default function AdminDashboard({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">보관 거점 *</label>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">보관 단과대 *</label>
                   <select
                     value={newHub}
                     onChange={(e) => setNewHub(e.target.value)}
                     className="w-full bg-emerald-50 border border-emerald-300 text-[#006838] font-bold rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#006838] focus:outline-none"
                   >
-                    <option value="제1학생회관">제1학생회관 (1학)</option>
-                    <option value="제2학생회관">제2학생회관 (2학)</option>
+                    {COLLEGES.map(c => (
+                      <option key={c} value={c}>{c}</option>
+                    ))}
                   </select>
                 </div>
               </div>
@@ -323,38 +326,27 @@ export default function AdminDashboard({
                 </div>
               </div>
 
-              {/* Hub toggle */}
-              <div className="flex space-x-1 bg-slate-100 p-1 rounded-lg">
-                <button
-                  type="button"
-                  onClick={() => setActiveAdminChatHub("제1학생회관")}
-                  className={`text-[10px] px-2 py-0.5 rounded font-bold transition ${
-                    activeAdminChatHub === "제1학생회관" ? 'bg-[#006838] text-white' : 'text-slate-600'
-                  }`}
-                >
-                  1학
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setActiveAdminChatHub("제2학생회관")}
-                  className={`text-[10px] px-2 py-0.5 rounded font-bold transition ${
-                    activeAdminChatHub === "제2학생회관" ? 'bg-[#006838] text-white' : 'text-slate-600'
-                  }`}
-                >
-                  2학
-                </button>
-              </div>
+              {/* College selector */}
+              <select
+                value={adminChatCollege}
+                onChange={(e) => setActiveAdminChatHub(e.target.value)}
+                className="text-xs font-bold bg-slate-100 border border-slate-200 rounded-lg px-2 py-1 text-slate-700 focus:outline-none"
+              >
+                {COLLEGES.map(c => (
+                  <option key={c} value={c}>{c}</option>
+                ))}
+              </select>
             </div>
 
             {/* Recent Messages View */}
             <div className="h-44 overflow-y-auto bg-slate-50 rounded-xl p-3 space-y-2 border border-slate-200 text-xs">
-              {messages[activeAdminChatHub]?.filter(m => m.sender !== 'system').map(m => (
+              {adminChatMessages.filter(m => m.sender !== 'system').map(m => (
                 <div key={m.id} className={`flex flex-col ${m.sender === 'user' ? 'items-start' : 'items-end'}`}>
                   <div className={`px-2.5 py-1.5 rounded-xl max-w-[85%] text-[11.5px] leading-relaxed ${
                     m.sender === 'user' ? 'bg-white border border-slate-200 text-slate-800' : 'bg-[#006838] text-white'
                   }`}>
                     <span className="text-[9.5px] opacity-75 block mb-0.5 font-bold">
-                      {m.sender === 'user' ? '학생 문의' : `${activeAdminChatHub} 관리자`}
+                      {m.sender === 'user' ? '학생 문의' : `${adminChatCollege} 담당자`}
                     </span>
                     {m.text}
                   </div>
@@ -369,7 +361,7 @@ export default function AdminDashboard({
                 type="text"
                 value={adminInput}
                 onChange={(e) => setAdminInput(e.target.value)}
-                placeholder={`${activeAdminChatHub} 관리자로서 답장 작성...`}
+                placeholder={`${adminChatCollege} 담당자로서 답장 작성...`}
                 className="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#006838] focus:outline-none"
               />
               <button
@@ -440,7 +432,7 @@ export default function AdminDashboard({
                       <div className="flex items-center space-x-3 min-w-0">
                         {/* Mini Vector Thumbnail */}
                         <div className="w-14 h-14 rounded-xl shrink-0 overflow-hidden bg-slate-100 border border-slate-200">
-                          <ItemIllustration item={item} />
+                          <ItemThumbnail item={item} />
                         </div>
 
                         <div className="min-w-0">
