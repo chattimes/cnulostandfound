@@ -7,6 +7,7 @@ import GuideTab from './components/GuideTab';
 import ItemDetailModal from './components/ItemDetailModal';
 import BottomNav from './components/BottomNav';
 import AdminDashboard from './components/AdminDashboard';
+import AdminAuthGate from './components/AdminAuthGate';
 import { INITIAL_LOST_ITEMS } from './data/mockData';
 import { COLLEGES } from './data/colleges';
 import {
@@ -14,45 +15,58 @@ import {
   getCollegeMessages,
   getCurrentTimeString
 } from './utils/storageMigration';
-import { BellRing, RotateCcw } from 'lucide-react';
+import { BellRing } from 'lucide-react';
+
+const STORAGE_ITEMS_KEY = "cnu_lost_items";
+const STORAGE_MESSAGES_KEY = "cnu_chat_messages";
+const SESSION_AUTH_KEY = "cnu_admin_auth";
+const SESSION_COLLEGE_KEY = "cnu_admin_college";
+
+function checkIsAdminPath() {
+  const path = window.location.pathname.replace(/\/+$/, "");
+  return path === "/admin";
+}
+
+function readStoredItems() {
+  try {
+    const saved = localStorage.getItem(STORAGE_ITEMS_KEY);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (Array.isArray(parsed)) return migrateStoredItems(parsed);
+    }
+  } catch (e) {
+    console.error(e);
+  }
+  return INITIAL_LOST_ITEMS;
+}
+
+function readStoredMessages() {
+  try {
+    const saved = localStorage.getItem(STORAGE_MESSAGES_KEY);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (parsed && typeof parsed === "object") return parsed;
+    }
+  } catch (e) {
+    console.error(e);
+  }
+  return {};
+}
 
 export default function App() {
-  // Mode: 'student' (Default) | 'admin' (B2B Showcase)
-  const [mode, setMode] = useState(() => {
-    return localStorage.getItem("cnu_view_mode") || "student";
+  const [isAdminRoute, setIsAdminRoute] = useState(checkIsAdminPath);
+  const [adminAuth, setAdminAuth] = useState(() => sessionStorage.getItem(SESSION_AUTH_KEY) === "true");
+  const [adminCollege, setAdminCollege] = useState(() => {
+    const saved = sessionStorage.getItem(SESSION_COLLEGE_KEY);
+    return COLLEGES.includes(saved) ? saved : "";
   });
 
   // Tab: 'search' | 'chat' | 'guide'
   const [activeTab, setActiveTab] = useState("search");
   const [noticeOpen, setNoticeOpen] = useState(true);
 
-  // Lost Items Data from localStorage or Initial (with legacy migration)
-  const [items, setItems] = useState(() => {
-    try {
-      const saved = localStorage.getItem("cnu_lost_items");
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed)) return migrateStoredItems(parsed);
-      }
-    } catch (e) {
-      console.error(e);
-    }
-    return INITIAL_LOST_ITEMS;
-  });
-
-  // Messages Data from localStorage or empty map (preserving legacy keys untouched)
-  const [messages, setMessages] = useState(() => {
-    try {
-      const saved = localStorage.getItem("cnu_chat_messages");
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (parsed && typeof parsed === "object") return parsed;
-      }
-    } catch (e) {
-      console.error(e);
-    }
-    return {};
-  });
+  const [items, setItems] = useState(readStoredItems);
+  const [messages, setMessages] = useState(readStoredMessages);
 
   // Filter states
   const [searchQuery, setSearchQuery] = useState("");
@@ -71,18 +85,70 @@ export default function App() {
   const [chatInput, setChatInput] = useState("");
   const [isTyping, setIsTyping] = useState(false);
 
-  // Sync to localStorage
+  // Listen to browser navigation (popstate)
   useEffect(() => {
-    localStorage.setItem("cnu_lost_items", JSON.stringify(items));
-  }, [items]);
+    const handlePopState = () => {
+      setIsAdminRoute(checkIsAdminPath());
+    };
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, []);
 
+  // Cross-tab synchronization via storage event (without overwriting newer data from other tabs)
   useEffect(() => {
-    localStorage.setItem("cnu_chat_messages", JSON.stringify(messages));
-  }, [messages]);
+    const handleStorageChange = (e) => {
+      if (e.key === STORAGE_ITEMS_KEY || e.key === null) {
+        if (e.newValue === null) {
+          setItems(INITIAL_LOST_ITEMS);
+        } else {
+          try {
+            const parsed = JSON.parse(e.newValue);
+            if (Array.isArray(parsed)) setItems(migrateStoredItems(parsed));
+          } catch (err) {
+            console.error(err);
+          }
+        }
+      }
+      if (e.key === STORAGE_MESSAGES_KEY || e.key === null) {
+        if (e.newValue === null) {
+          setMessages({});
+        } else {
+          try {
+            const parsed = JSON.parse(e.newValue);
+            if (parsed && typeof parsed === "object") setMessages(parsed);
+          } catch (err) {
+            console.error(err);
+          }
+        }
+      }
+    };
 
-  useEffect(() => {
-    localStorage.setItem("cnu_view_mode", mode);
-  }, [mode]);
+    window.addEventListener("storage", handleStorageChange);
+    return () => window.removeEventListener("storage", handleStorageChange);
+  }, []);
+
+  // Atomic read-modify-write helpers for localStorage
+  const mutateItems = (updater) => {
+    setItems((prev) => {
+      const latest = localStorage.getItem(STORAGE_ITEMS_KEY) ? readStoredItems() : prev;
+      const next = updater(latest);
+      localStorage.setItem(STORAGE_ITEMS_KEY, JSON.stringify(next));
+      return next;
+    });
+  };
+
+  const appendCollegeMessages = (college, newMessagesArray) => {
+    setMessages((prev) => {
+      const latestMap = localStorage.getItem(STORAGE_MESSAGES_KEY) ? readStoredMessages() : prev;
+      const existing = getCollegeMessages(latestMap, college);
+      const next = {
+        ...latestMap,
+        [college]: [...existing, ...newMessagesArray]
+      };
+      localStorage.setItem(STORAGE_MESSAGES_KEY, JSON.stringify(next));
+      return next;
+    });
+  };
 
   const showToast = (msg) => {
     setToastMessage(msg);
@@ -91,11 +157,29 @@ export default function App() {
     }, 3500);
   };
 
-  // Reset Demo Data
+  // Admin auth handlers
+  const handleAdminAuthSuccess = (college) => {
+    sessionStorage.setItem(SESSION_AUTH_KEY, "true");
+    sessionStorage.setItem(SESSION_COLLEGE_KEY, college);
+    setAdminAuth(true);
+    setAdminCollege(college);
+  };
+
+  const handleAdminLogout = () => {
+    sessionStorage.removeItem(SESSION_AUTH_KEY);
+    sessionStorage.removeItem(SESSION_COLLEGE_KEY);
+    setAdminAuth(false);
+    setAdminCollege("");
+    window.history.pushState(null, "", "/");
+    setIsAdminRoute(false);
+    setActiveTab("search");
+  };
+
+  // Reset Demo Data (Admin only)
   const handleResetData = () => {
     if (window.confirm("시연 데이터를 초기 상태로 리셋하시겠습니까?")) {
-      localStorage.removeItem("cnu_lost_items");
-      localStorage.removeItem("cnu_chat_messages");
+      localStorage.removeItem(STORAGE_ITEMS_KEY);
+      localStorage.removeItem(STORAGE_MESSAGES_KEY);
       setItems(INITIAL_LOST_ITEMS);
       setMessages({});
       setAttachedItem(null);
@@ -106,16 +190,16 @@ export default function App() {
 
   // Filtered items
   const filteredItems = useMemo(() => {
-      return items.filter((item) => {
-        const matchHub = selectedHub === "전체" || item.storageHub === selectedHub;
-        const matchCategory = selectedCategory === "전체" || item.category === selectedCategory;
-        const matchQuery = searchQuery.trim() === "" ||
-          item.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          item.place.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          item.description.toLowerCase().includes(searchQuery.toLowerCase());
+    return items.filter((item) => {
+      const matchHub = selectedHub === "전체" || item.storageHub === selectedHub;
+      const matchCategory = selectedCategory === "전체" || item.category === selectedCategory;
+      const matchQuery = searchQuery.trim() === "" ||
+        item.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        item.place.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        item.description.toLowerCase().includes(searchQuery.toLowerCase());
 
-        return matchHub && matchCategory && matchQuery;
-      });
+      return matchHub && matchCategory && matchQuery;
+    });
   }, [items, selectedHub, selectedCategory, searchQuery]);
 
   // Handle claim item from modal
@@ -136,13 +220,7 @@ export default function App() {
       attachedItem: item
     };
 
-    setMessages((prev) => {
-      const existing = getCollegeMessages(prev, targetHub);
-      return {
-        ...prev,
-        [targetHub]: [...existing, claimMsg]
-      };
-    });
+    appendCollegeMessages(targetHub, [claimMsg]);
 
     setIsTyping(true);
     setTimeout(() => {
@@ -165,210 +243,184 @@ export default function App() {
         time: replyTime
       };
 
-      setMessages((prev) => {
-        const existing = getCollegeMessages(prev, targetHub);
-        return {
-          ...prev,
-          [targetHub]: [...existing, botReply]
-        };
-      });
-  }, 1100);
-};
-
-// Handle student send message
-const handleSendMessage = (customText = null) => {
-  const targetCollege = COLLEGES.includes(activeChatHub) ? activeChatHub : "";
-  const textToSend = customText || chatInput.trim();
-  if (!targetCollege || !textToSend) return;
-
-  const timeStr = getCurrentTimeString();
-
-  const userMsg = {
-    id: Date.now(),
-    sender: "user",
-    text: textToSend,
-    time: timeStr
+      appendCollegeMessages(targetHub, [botReply]);
+    }, 1100);
   };
 
-  setMessages((prev) => {
-    const existing = getCollegeMessages(prev, targetCollege);
-    return {
-      ...prev,
-      [targetCollege]: [...existing, userMsg]
-    };
-  });
+  // Handle student send message
+  const handleSendMessage = (customText = null) => {
+    const targetCollege = COLLEGES.includes(activeChatHub) ? activeChatHub : "";
+    const textToSend = customText || chatInput.trim();
+    if (!targetCollege || !textToSend) return;
 
-  if (!customText) setChatInput("");
+    const timeStr = getCurrentTimeString();
 
-  setIsTyping(true);
-  setTimeout(() => {
-    setIsTyping(false);
-    const replyTime = getCurrentTimeString();
-
-    let replyText = "";
-    if (textToSend.includes("지금 방문") || textToSend.includes("수령 가능한가요") || textToSend.includes("방문") || textToSend.includes("수령 가능한")) {
-      replyText = `방문하실 날짜와 시간을 이 채팅으로 알려 주시면 ${targetCollege} 담당자가 확인해 답변드립니다. 방문하실 때 학생증(모바일 학생증 가능) 또는 신분증을 꼭 지참해 주세요.`;
-    } else if (textToSend.includes("본인 확인") || textToSend.includes("어떻게 하나요")) {
-      replyText = `개인정보보호를 위해 채팅상에서는 주민번호를 요구하지 않습니다. 물품 외관의 미세 흠집, 잠금화면 사진, 결제 영수증 또는 학생증 이름 대조를 통해 현장에서 안전하게 1분 내로 확인해 드립니다.`;
-    } else if (textToSend.includes("연장") || textToSend.includes("기간")) {
-      replyText = `기본 보관 기한은 접수일로부터 14일입니다. 시험 기간이나 불가피한 사정으로 방문이 늦어지실 경우, 관리번호와 성함을 남겨주시면 최대 7일간 보관 연장 접수를 도와드립니다.`;
-    } else if (textToSend.includes("대리 수령")) {
-      replyText = `대리 수령의 경우 본인의 위임 동의 메시지 캡처와 대리인의 학생증이 필요합니다. 방문 전 대리인 성함을 채팅으로 미리 남겨주시면 확인 후 인도해 드립니다.`;
-    } else {
-      replyText = `문의해 주셔서 감사합니다. ${targetCollege} 담당자가 메시지를 확인했습니다. 확인 후 이 채팅으로 답변드리겠습니다.`;
-    }
-
-    const botReply = {
-      id: Date.now() + 1,
-      sender: "admin",
-      text: replyText,
-      time: replyTime
+    const userMsg = {
+      id: Date.now(),
+      sender: "user",
+      text: textToSend,
+      time: timeStr
     };
 
-    setMessages((prev) => {
-      const existing = getCollegeMessages(prev, targetCollege);
-      return {
-        ...prev,
-        [targetCollege]: [...existing, botReply]
+    appendCollegeMessages(targetCollege, [userMsg]);
+
+    if (!customText) setChatInput("");
+
+    setIsTyping(true);
+    setTimeout(() => {
+      setIsTyping(false);
+      const replyTime = getCurrentTimeString();
+
+      let replyText = "";
+      if (textToSend.includes("지금 방문") || textToSend.includes("수령 가능한가요") || textToSend.includes("방문") || textToSend.includes("수령 가능한")) {
+        replyText = `방문하실 날짜와 시간을 이 채팅으로 알려 주시면 ${targetCollege} 담당자가 확인해 답변드립니다. 방문하실 때 학생증(모바일 학생증 가능) 또는 신분증을 꼭 지참해 주세요.`;
+      } else if (textToSend.includes("본인 확인") || textToSend.includes("어떻게 하나요")) {
+        replyText = `개인정보보호를 위해 채팅상에서는 주민번호를 요구하지 않습니다. 물품 외관의 미세 흠집, 잠금화면 사진, 결제 영수증 또는 학생증 이름 대조를 통해 현장에서 안전하게 1분 내로 확인해 드립니다.`;
+      } else if (textToSend.includes("연장") || textToSend.includes("기간")) {
+        replyText = `기본 보관 기한은 접수일로부터 14일입니다. 시험 기간이나 불가피한 사정으로 방문이 늦어지실 경우, 관리번호와 성함을 남겨주시면 최대 7일간 보관 연장 접수를 도와드립니다.`;
+      } else if (textToSend.includes("대리 수령")) {
+        replyText = `대리 수령의 경우 본인의 위임 동의 메시지 캡처와 대리인의 학생증이 필요합니다. 방문 전 대리인 성함을 채팅으로 미리 남겨주시면 확인 후 인도해 드립니다.`;
+      } else {
+        replyText = `문의해 주셔서 감사합니다. ${targetCollege} 담당자가 메시지를 확인했습니다. 확인 후 이 채팅으로 답변드리겠습니다.`;
+      }
+
+      const botReply = {
+        id: Date.now() + 1,
+        sender: "admin",
+        text: replyText,
+        time: replyTime
       };
-    });
-}, 1000);
+
+      appendCollegeMessages(targetCollege, [botReply]);
+    }, 1000);
   };
 
-// Handle Admin Add Item
-const handleAddItem = (newItem) => {
-  setItems((prev) => [newItem, ...prev]);
-};
-
-// Handle Admin Update Item Status
-const handleUpdateStatus = (id, newStatus) => {
-  setItems((prev) => prev.map(item => item.id === id ? { ...item, status: newStatus } : item));
-};
-
-// Handle Admin Send Message to Student
-const handleAdminSendMessage = (hub, text) => {
-  const timeStr = getCurrentTimeString();
-  const adminMsg = {
-    id: Date.now(),
-    sender: "admin",
-    text,
-    time: timeStr
+  // Handle Admin Add Item
+  const handleAddItem = (newItem) => {
+    mutateItems((prev) => [newItem, ...prev]);
   };
-  setMessages((prev) => {
-    const existing = getCollegeMessages(prev, hub);
-    return {
-      ...prev,
-      [hub]: [...existing, adminMsg]
+
+  // Handle Admin Update Item Status
+  const handleUpdateStatus = (id, newStatus) => {
+    mutateItems((prev) => prev.map(item => item.id === id ? { ...item, status: newStatus } : item));
+  };
+
+  // Handle Admin Send Message to Student
+  const handleAdminSendMessage = (college, text) => {
+    const timeStr = getCurrentTimeString();
+    const adminMsg = {
+      id: Date.now(),
+      sender: "admin",
+      text,
+      time: timeStr
     };
-  });
-};
+    appendCollegeMessages(college, [adminMsg]);
+  };
 
-return (
-        <div className="min-h-screen bg-slate-900 text-slate-900 antialiased font-sans flex flex-col">
+  const handleLogoClick = () => {
+    if (isAdminRoute) {
+      handleAdminLogout();
+    } else {
+      setActiveTab("search");
+    }
+  };
 
-          {/* Header (Fully Responsive with Desktop Tabs and Mode Switch) */}
-          <Header
-            activeTab={activeTab}
-            setActiveTab={setActiveTab}
-            mode={mode}
-            setMode={setMode}
-            onResetData={handleResetData}
-            onInfoClick={() => showToast("ℹ️ 제1·2학생회관 통합보관소는 평일 10:00~18:00에 운영됩니다.")}
-          />
+  return (
+    <div className="min-h-screen bg-slate-50 text-slate-900 antialiased font-sans flex flex-col">
+      {/* Header */}
+      <Header
+        activeTab={activeTab}
+        setActiveTab={setActiveTab}
+        isAdminRoute={isAdminRoute}
+        adminCollege={adminAuth ? adminCollege : ""}
+        onAdminLogout={handleAdminLogout}
+        onLogoClick={handleLogoClick}
+      />
 
-          {/* Global Toast Notification */}
-          {toastMessage && (
-            <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-md bg-slate-900/95 text-white text-xs sm:text-sm px-4 py-3 rounded-2xl shadow-2xl border border-slate-700/80 flex items-center space-x-2.5 backdrop-blur-md animate-in fade-in slide-in-from-top-4">
-              <BellRing className="w-5 h-5 text-emerald-400 shrink-0" />
-              <span className="leading-snug">{toastMessage}</span>
-            </div>
-          )}
+      {/* Global Toast Notification */}
+      {toastMessage && (
+        <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-md bg-slate-900 text-white text-xs sm:text-sm px-4 py-3 rounded-2xl shadow-lg border border-slate-700 flex items-center space-x-2.5">
+          <BellRing className="w-5 h-5 text-emerald-400 shrink-0" />
+          <span className="leading-snug">{toastMessage}</span>
+        </div>
+      )}
 
-          {/* Main Content Area: Responsive Width (Mobile: Full, Desktop: max-w-6xl) */}
-          <div className="flex-1 w-full max-w-6xl mx-auto px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-4 sm:space-y-6">
+      {/* Main Content Area */}
+      <div className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-4 sm:space-y-6">
+        {isAdminRoute ? (
+          adminAuth && adminCollege ? (
+            <AdminDashboard
+              adminCollege={adminCollege}
+              items={items}
+              onAddItem={handleAddItem}
+              onUpdateStatus={handleUpdateStatus}
+              messages={messages}
+              onAdminSendMessage={handleAdminSendMessage}
+              onResetData={handleResetData}
+              showToast={showToast}
+            />
+          ) : (
+            <AdminAuthGate
+              onSuccess={handleAdminAuthSuccess}
+              onCancel={handleAdminLogout}
+            />
+          )
+        ) : (
+          <>
+            <NoticeBanner isOpen={noticeOpen} onToggle={() => setNoticeOpen(!noticeOpen)} />
 
-            {/* Notice Banner (Student Mode only) */}
-            {mode === "student" && (
-              <NoticeBanner isOpen={noticeOpen} onToggle={() => setNoticeOpen(!noticeOpen)} />
-            )}
+            <main className="pb-20 md:pb-8">
+              {activeTab === "search" && (
+                <SearchTab
+                  searchQuery={searchQuery}
+                  setSearchQuery={setSearchQuery}
+                  selectedHub={selectedHub}
+                  setSelectedHub={setSelectedHub}
+                  selectedCategory={selectedCategory}
+                  setSelectedCategory={setSelectedCategory}
+                  filteredItems={filteredItems}
+                  onSelectItem={(item) => setSelectedItem(item)}
+                  onGoToGuide={() => setActiveTab("guide")}
+                />
+              )}
 
-            {/* ADMIN MODE VIEW */}
-            {mode === "admin" ? (
-              <AdminDashboard
-                items={items}
-                onAddItem={handleAddItem}
-                onUpdateStatus={handleUpdateStatus}
-                messages={messages}
-                onAdminSendMessage={handleAdminSendMessage}
-                activeAdminChatHub={activeChatHub}
-                setActiveAdminChatHub={setActiveChatHub}
-                showToast={showToast}
-              />
-            ) : (
-              /* STUDENT MODE VIEW */
-              <main className="pb-20 md:pb-8">
-                {activeTab === "search" && (
-                  <SearchTab
-                    searchQuery={searchQuery}
-                    setSearchQuery={setSearchQuery}
-                    selectedHub={selectedHub}
-                    setSelectedHub={setSelectedHub}
-                    selectedCategory={selectedCategory}
-                    setSelectedCategory={setSelectedCategory}
-                    filteredItems={filteredItems}
-                    onSelectItem={(item) => setSelectedItem(item)}
-                    onGoToGuide={() => setActiveTab("guide")}
-                  />
-                )}
+              {activeTab === "chat" && (
+                <ChatTab
+                  activeChatHub={activeChatHub}
+                  setActiveChatHub={setActiveChatHub}
+                  attachedItem={attachedItem}
+                  setAttachedItem={setAttachedItem}
+                  messages={messages}
+                  chatInput={chatInput}
+                  setChatInput={setChatInput}
+                  isTyping={isTyping}
+                  onSendMessage={handleSendMessage}
+                />
+              )}
 
-            {activeTab === "chat" && (
-                  <ChatTab
-                    activeChatHub={activeChatHub}
-                    setActiveChatHub={setActiveChatHub}
-                    attachedItem={attachedItem}
-                    setAttachedItem={setAttachedItem}
-                    messages={messages}
-                    chatInput={chatInput}
-                    setChatInput={setChatInput}
-                    isTyping={isTyping}
-                    onSendMessage={handleSendMessage}
-                  />
-                )}
+              {activeTab === "guide" && (
+                <GuideTab
+                  onAlertSubmit={() => showToast("입고 알림이 등록되었습니다.")}
+                />
+              )}
+            </main>
+          </>
+        )}
+      </div>
 
-                {activeTab === "guide" && (
-                  <GuideTab
-                    onAlertSubmit={() => showToast("🔔 입고 알림이 성공적으로 등록되었습니다! 유사 물품 접수 시 즉시 안내됩니다.")}
-                  />
-                )}
-              </main>
-            )}
-
-          </div>
-
-          {/* Floating Demo Reset Button for Easy Access */}
-          <div className="fixed bottom-20 md:bottom-6 right-4 sm:right-6 z-30">
-            <button
-              onClick={handleResetData}
-              className="bg-slate-800/90 hover:bg-slate-900 text-slate-300 hover:text-white px-3 py-2 rounded-2xl shadow-lg border border-slate-700 text-xs font-semibold flex items-center space-x-1.5 backdrop-blur-sm transition active:scale-95"
-              title="시연 데이터 초기화"
-            >
-              <RotateCcw className="w-3.5 h-3.5 text-emerald-400" />
-              <span className="hidden sm:inline">시연 데이터 초기화</span>
-            </button>
-          </div>
-
-        {/* Item Detail Modal (Bottom-sheet on mobile, Centered Modal on PC) */}
+      {/* Item Detail Modal */}
+      {!isAdminRoute && (
         <ItemDetailModal
           item={selectedItem}
           onClose={() => setSelectedItem(null)}
           onClaim={handleClaimItem}
         />
+      )}
 
-        {/* Bottom Navigation: Mobile only (md:hidden) */}
-        {mode === "student" && (
-          <BottomNav activeTab={activeTab} setActiveTab={setActiveTab} />
-        )}
-
+      {/* Bottom Navigation: Mobile only (Student view) */}
+      {!isAdminRoute && (
+        <BottomNav activeTab={activeTab} setActiveTab={setActiveTab} />
+      )}
     </div>
-    );
+  );
 }
