@@ -29,13 +29,13 @@ export default {
         ]
       },
       fontSize: {
-        'nav-label': ['0.8125rem', { lineHeight: '1.35', fontWeight: '600' }],
-        'caption': ['0.875rem', { lineHeight: '1.6', fontWeight: '400' }],
-        'body-sm': ['1rem', { lineHeight: '1.6', fontWeight: '400' }],
-        'body-lg': ['1.0625rem', { lineHeight: '1.6', fontWeight: '400' }],
-        'card-title': ['1.25rem', { lineHeight: '1.3', fontWeight: '700' }],
-        'section-title': ['1.75rem', { lineHeight: '1.3', fontWeight: '700' }],
-        'hero-title': ['2.5rem', { lineHeight: '1.3', fontWeight: '700' }]
+        'nav-label': ['0.8125rem', { lineHeight: '1.35' }],
+        'caption': ['0.875rem', { lineHeight: '1.6' }],
+        'body-sm': ['1rem', { lineHeight: '1.6' }],
+        'body-lg': ['1.0625rem', { lineHeight: '1.6' }],
+        'card-title': ['1.25rem', { lineHeight: '1.3' }],
+        'section-title': ['1.75rem', { lineHeight: '1.3' }],
+        'hero-title': ['2.5rem', { lineHeight: '1.3' }]
       }
     },
   },

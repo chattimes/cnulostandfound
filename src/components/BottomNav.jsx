@@ -13,7 +13,7 @@ export default function BottomNav({ activeTab, setActiveTab }) {
         <div className={`p-1.5 rounded-lg transition ${activeTab === "search" ? 'bg-emerald-50' : ''}`}>
           <Search className={`w-5 h-5 ${activeTab === "search" ? "text-[#006838]" : "text-slate-500"}`} />
         </div>
-        <span className="text-nav-label mt-0.5">분실물 찾기</span>
+        <span className="text-nav-label font-semibold mt-0.5">분실물 찾기</span>
       </button>
 
       <button
@@ -25,7 +25,7 @@ export default function BottomNav({ activeTab, setActiveTab }) {
         <div className={`p-1.5 rounded-lg transition ${activeTab === "chat" ? 'bg-emerald-50' : ''}`}>
           <MessageCircleQuestion className={`w-5 h-5 ${activeTab === "chat" ? "text-[#006838]" : "text-slate-500"}`} />
         </div>
-        <span className="text-nav-label mt-0.5">관리자 1:1 채팅</span>
+        <span className="text-nav-label font-semibold mt-0.5">관리자 1:1 채팅</span>
       </button>
 
       <button
@@ -37,7 +37,7 @@ export default function BottomNav({ activeTab, setActiveTab }) {
         <div className={`p-1.5 rounded-lg transition ${activeTab === "guide" ? 'bg-emerald-50' : ''}`}>
           <BellRing className={`w-5 h-5 ${activeTab === "guide" ? "text-[#006838]" : "text-slate-500"}`} />
         </div>
-        <span className="text-nav-label mt-0.5">습득물 안내 &amp; 알림</span>
+        <span className="text-nav-label font-semibold mt-0.5">습득물 안내 &amp; 알림</span>
       </button>
     </nav>
   );

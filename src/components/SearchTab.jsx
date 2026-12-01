@@ -37,7 +37,7 @@ export default function SearchTab({
     <div className="space-y-6">
       {/* Hero Heading & Search + Filter Box */}
       <div className="bg-white rounded-xl p-5 sm:p-6 border border-slate-200 space-y-4">
-        <h1 className="text-2xl sm:text-3xl font-bold text-slate-900">
+        <h1 className="text-2xl sm:text-section-title lg:text-hero-title font-bold text-slate-900">
           무엇을 잃어버리셨나요?
         </h1>
 
@@ -51,7 +51,7 @@ export default function SearchTab({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="물품명, 분실 위치 검색 (예: 지갑, 에어팟, 우산, 춘식이, 백도)"
-            className="w-full pl-12 pr-10 py-3 bg-slate-50 border border-slate-200 rounded-lg text-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#006838] focus:border-transparent"
+            className="w-full pl-12 pr-10 py-3 min-h-[52px] bg-slate-50 border border-slate-200 rounded-lg text-body-sm lg:text-body-lg placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#006838] focus:border-transparent"
           />
           {searchQuery && (
             <button
@@ -66,7 +66,7 @@ export default function SearchTab({
 
         {/* College Select Dropdown */}
         <div>
-          <label htmlFor="search-college-select" className="text-sm font-bold text-slate-700 mb-1.5 flex items-center gap-1.5">
+          <label htmlFor="search-college-select" className="text-body-sm lg:text-body-lg font-bold text-slate-700 mb-1.5 flex items-center gap-1.5">
             <Building2 className="w-4 h-4 text-slate-500" />
             단과대학
           </label>
@@ -75,7 +75,7 @@ export default function SearchTab({
               id="search-college-select"
               value={selectedHub}
               onChange={(e) => setSelectedHub(e.target.value)}
-              className="w-full text-sm font-medium text-slate-800 bg-transparent focus:outline-none cursor-pointer"
+              className="w-full text-body-sm lg:text-body-lg font-medium text-slate-800 bg-transparent focus:outline-none cursor-pointer"
             >
               <option value="전체">전체 단과대</option>
               {COLLEGES.map((college) => (
@@ -87,7 +87,7 @@ export default function SearchTab({
 
         {/* Category Chips */}
         <div>
-          <div className="text-sm font-bold text-slate-700 mb-1.5 flex items-center gap-1.5">
+          <div className="text-body-sm lg:text-body-lg font-bold text-slate-700 mb-1.5 flex items-center gap-1.5">
             <LayoutGrid className="w-4 h-4 text-slate-500" />
             물품 카테고리
           </div>
@@ -98,7 +98,7 @@ export default function SearchTab({
                 <button
                   key={cat}
                   onClick={() => setSelectedCategory(cat)}
-                  className={`px-3.5 py-2 rounded-full text-sm font-medium transition flex items-center space-x-1.5 border ${
+                  className={`px-4 py-2.5 rounded-full text-body-sm lg:text-body-lg font-medium transition flex items-center space-x-1.5 border ${
                     isSelected
                       ? 'bg-[#006838] text-white border-[#006838]'
                       : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-slate-300'
@@ -115,9 +115,9 @@ export default function SearchTab({
 
       {/* List Header & Count */}
       <div className="flex items-center justify-between px-1">
-        <div className="text-lg font-bold text-slate-900 flex items-center space-x-2">
+        <div className="text-card-title lg:text-section-title font-bold text-slate-900 flex items-center space-x-2">
           <span>보관 중인 습득물</span>
-          <span className="bg-slate-200 text-slate-800 px-2.5 py-0.5 rounded-full text-sm font-bold">
+          <span className="bg-slate-200 text-slate-800 px-2.5 py-0.5 rounded-full text-body-sm lg:text-body-lg font-bold">
             {filteredItems.length}건
           </span>
         </div>
@@ -128,7 +128,7 @@ export default function SearchTab({
               setSelectedCategory("전체");
               setSearchQuery("");
             }}
-            className="text-sm text-[#006838] hover:underline flex items-center space-x-1 font-medium"
+            className="min-h-[44px] text-body-sm lg:text-body-lg text-[#006838] hover:underline flex items-center space-x-1 font-medium"
           >
             <RotateCcw className="w-4 h-4" />
             <span>필터 초기화</span>
@@ -142,13 +142,13 @@ export default function SearchTab({
           <div className="w-14 h-14 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-3 text-slate-400">
             <SearchX className="w-7 h-7" />
           </div>
-          <h3 className="text-base font-bold text-slate-800">조건에 맞는 습득물이 없습니다</h3>
-          <p className="text-sm text-slate-500 mt-1 max-w-md mx-auto">
+          <h3 className="text-body-lg lg:text-card-title font-bold text-slate-800">조건에 맞는 습득물이 없습니다</h3>
+          <p className="text-body-sm lg:text-body-lg text-slate-500 mt-1 max-w-md mx-auto">
             검색어나 필터를 변경해 보시거나, [습득물 안내 & 입고알림] 탭에서 입고 알림을 신청해 주세요.
           </p>
           <button
             onClick={onGoToGuide}
-            className="mt-4 px-5 py-2.5 bg-[#006838] text-white rounded-lg text-sm font-bold hover:bg-[#004d2a] transition inline-flex items-center space-x-1.5"
+            className="mt-4 px-5 py-2.5 bg-[#006838] text-white rounded-lg text-body-sm lg:text-body-lg font-bold hover:bg-[#004d2a] transition inline-flex items-center space-x-1.5"
           >
             <BellPlus className="w-4 h-4" />
             <span>입고 알림 신청하기</span>
@@ -180,7 +180,7 @@ export default function SearchTab({
 
                     {/* Category Badge */}
                     <div className="absolute top-2 left-2 z-20">
-                      <span className="text-xs font-semibold text-slate-700 bg-white px-2.5 py-0.5 rounded-md border border-slate-200">
+                      <span className="text-caption font-semibold text-slate-700 bg-white px-2.5 py-0.5 rounded-md border border-slate-200">
                         {item.category}
                       </span>
                     </div>
@@ -188,16 +188,16 @@ export default function SearchTab({
                     {/* Status / D-day Badge */}
                     <div className="absolute top-2 right-2 z-20">
                       {isReturned ? (
-                        <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-800 text-white flex items-center gap-1">
+                        <span className="text-caption font-bold px-2.5 py-0.5 rounded-full bg-slate-800 text-white flex items-center gap-1">
                           <CheckCircle2 className="w-3.5 h-3.5" />
                           반환 완료
                         </span>
                       ) : isDisposed ? (
-                        <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-600 text-white">
+                        <span className="text-caption font-bold px-2.5 py-0.5 rounded-full bg-rose-600 text-white">
                           폐기됨
                         </span>
                       ) : (
-                        <span className={`text-xs font-bold px-2.5 py-0.5 rounded-full flex items-center space-x-1 border ${
+                        <span className={`text-caption font-bold px-2.5 py-0.5 rounded-full flex items-center space-x-1 border ${
                           isUrgent
                             ? 'bg-rose-600 text-white border-rose-600'
                             : 'bg-white text-slate-800 border-slate-200'
@@ -210,12 +210,12 @@ export default function SearchTab({
                   </div>
 
                   {/* Card Title */}
-                  <h3 className="font-bold text-base text-slate-900 line-clamp-2 leading-snug group-hover:text-[#006838] transition">
+                  <h3 className="font-bold text-body-lg lg:text-card-title text-slate-900 line-clamp-2 leading-snug group-hover:text-[#006838] transition">
                     {item.title}
                   </h3>
 
                   {/* Place & Date */}
-                  <div className="flex items-center space-x-1.5 text-sm text-slate-600 mt-2">
+                  <div className="flex items-center space-x-1.5 text-caption lg:text-body-sm text-slate-600 mt-2">
                     <MapPin className="w-4 h-4 text-slate-400 shrink-0" />
                     <span className="truncate">{item.place}</span>
                     <span className="text-slate-300">·</span>
@@ -224,12 +224,12 @@ export default function SearchTab({
                 </div>
 
                 {/* Storage College Footer */}
-                <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
-                  <span className="text-sm font-semibold text-slate-800 flex items-center space-x-1.5 truncate">
+                <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                  <span className="text-caption lg:text-body-sm font-semibold text-slate-800 flex items-center space-x-1.5 min-w-0">
                     <Building className="w-4 h-4 text-slate-500 shrink-0" />
-                    <span>{item.storageHub} 보관</span>
+                    <span className="truncate">{item.storageHub} 보관</span>
                   </span>
-                  <span className="text-sm text-[#006838] font-bold flex items-center">
+                  <span className="text-caption lg:text-body-sm text-[#006838] font-bold flex items-center shrink-0">
                     상세보기 <ChevronRight className="w-4 h-4 ml-0.5" />
                   </span>
                 </div>

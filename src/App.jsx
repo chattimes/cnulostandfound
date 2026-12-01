@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import Header from './components/Header';
 import NoticeBanner from './components/NoticeBanner';
 import SearchTab from './components/SearchTab';
@@ -127,26 +127,31 @@ export default function App() {
   }, []);
 
   // Atomic read-modify-write helpers for localStorage
+  const itemsRef = useRef(items);
+  const messagesRef = useRef(messages);
+  useEffect(() => { itemsRef.current = items; }, [items]);
+  useEffect(() => { messagesRef.current = messages; }, [messages]);
+
+  // Storage is written outside of state updaters: updaters run twice in development (StrictMode),
+  // which used to register the same item or message twice.
   const mutateItems = (updater) => {
-    setItems((prev) => {
-      const latest = localStorage.getItem(STORAGE_ITEMS_KEY) ? readStoredItems() : prev;
-      const next = updater(latest);
-      localStorage.setItem(STORAGE_ITEMS_KEY, JSON.stringify(next));
-      return next;
-    });
+    const latest = localStorage.getItem(STORAGE_ITEMS_KEY) ? readStoredItems() : itemsRef.current;
+    const next = updater(latest);
+    localStorage.setItem(STORAGE_ITEMS_KEY, JSON.stringify(next));
+    itemsRef.current = next;
+    setItems(next);
   };
 
   const appendCollegeMessages = (college, newMessagesArray) => {
-    setMessages((prev) => {
-      const latestMap = localStorage.getItem(STORAGE_MESSAGES_KEY) ? readStoredMessages() : prev;
-      const existing = getCollegeMessages(latestMap, college);
-      const next = {
-        ...latestMap,
-        [college]: [...existing, ...newMessagesArray]
-      };
-      localStorage.setItem(STORAGE_MESSAGES_KEY, JSON.stringify(next));
-      return next;
-    });
+    const latestMap = localStorage.getItem(STORAGE_MESSAGES_KEY) ? readStoredMessages() : messagesRef.current;
+    const existing = getCollegeMessages(latestMap, college);
+    const next = {
+      ...latestMap,
+      [college]: [...existing, ...newMessagesArray]
+    };
+    localStorage.setItem(STORAGE_MESSAGES_KEY, JSON.stringify(next));
+    messagesRef.current = next;
+    setMessages(next);
   };
 
   const showToast = (msg) => {
@@ -338,14 +343,14 @@ export default function App() {
 
       {/* Global Toast Notification */}
       {toastMessage && (
-        <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-md bg-slate-900 text-white text-sm px-4 py-3 rounded-xl border border-slate-700 flex items-center space-x-2.5">
+        <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-md bg-slate-900 text-white text-body-sm lg:text-body-lg px-4 py-3 rounded-xl border border-slate-700 flex items-center space-x-2.5">
           <BellRing className="w-5 h-5 text-white shrink-0" />
           <span className="leading-snug">{toastMessage}</span>
         </div>
       )}
 
       {/* Main Content Area */}
-      <div className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 space-y-5">
+      <div className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 space-y-5">
         {isAdminRoute ? (
           adminAuth && adminCollege ? (
             <AdminDashboard
@@ -408,8 +413,8 @@ export default function App() {
       </div>
 
       {/* Footer Demo Disclaimer */}
-      <footer className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-24 md:pb-8 pt-2 text-center">
-        <p className="text-sm text-slate-500">
+      <footer className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-24 md:pb-8 pt-2 text-center">
+        <p className="text-caption text-slate-500">
           수업 과제로 만든 시연 페이지이며, 실제 분실물 정보가 아닙니다.
         </p>
       </footer>

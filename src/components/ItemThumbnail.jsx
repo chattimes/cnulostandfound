@@ -56,8 +56,8 @@ export default function ItemThumbnail({ item, className = "", isDetail = false }
           <div className="w-8 h-8 rounded-full bg-white/15 border border-white/30 flex items-center justify-center mb-1 text-white">
             <Lock className="w-4 h-4" />
           </div>
-          <span className="text-xs font-bold text-white">개인정보 보호 가림</span>
-          <span className="text-[11px] text-slate-200 mt-0.5 leading-tight">
+          <span className="text-caption font-bold text-white">개인정보 보호 가림</span>
+          <span className="text-caption text-slate-200 mt-0.5 leading-tight">
             {isDetail ? "카드번호·학생증 사진 마스킹 완료 (본인 인증 후 해제)" : "관리자 확인 후 열람 가능"}
           </span>
         </div>

@@ -39,7 +39,7 @@ export default function ChatTab({
       {/* Left Column (PC): 문의할 단과대학 선택 */}
       <div className="md:col-span-4 lg:col-span-4 space-y-4">
         <div className="bg-white rounded-xl p-5 border border-slate-200 space-y-3">
-          <label htmlFor="chat-college-select" className="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+          <label htmlFor="chat-college-select" className="text-body-sm lg:text-body-lg font-bold text-slate-900 flex items-center gap-1.5">
             <Building className="w-4 h-4 text-slate-500" />
             문의할 단과대학
           </label>
@@ -49,7 +49,7 @@ export default function ChatTab({
               id="chat-college-select"
               value={selectedCollege}
               onChange={(e) => setActiveChatHub(e.target.value)}
-              className="w-full text-sm font-semibold text-slate-800 bg-transparent focus:outline-none cursor-pointer"
+              className="w-full text-body-sm lg:text-body-lg font-semibold text-slate-800 bg-transparent focus:outline-none cursor-pointer"
             >
               <option value="">단과대학을 선택해 주세요</option>
               {COLLEGES.map((college) => (
@@ -67,7 +67,7 @@ export default function ChatTab({
             <div className="w-12 h-12 rounded-xl bg-slate-100 text-slate-500 flex items-center justify-center border border-slate-200">
               <MessageCircle className="w-6 h-6" />
             </div>
-            <p className="text-base font-bold text-slate-800">
+            <p className="text-body-lg lg:text-card-title font-bold text-slate-800">
               문의할 단과대학을 선택해 주세요
             </p>
           </div>
@@ -76,10 +76,10 @@ export default function ChatTab({
             {/* Chat Window Top Header */}
             <div className="bg-slate-50 px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
               <div className="flex items-center space-x-2.5">
-                <div className="w-9 h-9 rounded-full bg-slate-800 text-white flex items-center justify-center font-bold text-xs">
+                <div className="w-9 h-9 rounded-full bg-slate-800 text-white flex items-center justify-center font-bold text-caption">
                   {selectedCollege.slice(0, 2)}
                 </div>
-                <h3 className="font-bold text-base text-slate-900">
+                <h3 className="font-bold text-body-lg lg:text-card-title text-slate-900">
                   {selectedCollege} 분실물 담당자
                 </h3>
               </div>
@@ -93,13 +93,13 @@ export default function ChatTab({
                     <ItemThumbnail item={attachedItem} />
                   </div>
                   <div className="min-w-0">
-                    <span className="text-xs font-bold text-slate-600 block">문의 첨부된 분실물</span>
-                    <span className="text-sm font-bold text-slate-900 truncate block">{attachedItem.title}</span>
+                    <span className="text-caption font-bold text-slate-600 block">문의 첨부된 분실물</span>
+                    <span className="text-body-sm lg:text-body-lg font-bold text-slate-900 truncate block">{attachedItem.title}</span>
                   </div>
                 </div>
                 <button
                   onClick={() => setAttachedItem(null)}
-                  className="p-1.5 text-slate-500 hover:text-slate-700 rounded-lg hover:bg-slate-200"
+                  className="min-w-[44px] min-h-[44px] flex items-center justify-center shrink-0 text-slate-500 hover:text-slate-700 rounded-lg hover:bg-slate-200"
                   title="첨부 해제"
                 >
                   <X className="w-4 h-4" />
@@ -110,7 +110,7 @@ export default function ChatTab({
             {/* Message Scroll Container */}
             <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3.5 bg-slate-50">
               {/* Security & Privacy Policy Banner */}
-              <div className="bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-sm text-amber-950 leading-relaxed">
+              <div className="bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-body-sm lg:text-body-lg text-amber-950 leading-relaxed">
                 <div className="flex items-center space-x-1.5 font-bold mb-1">
                   <ShieldAlert className="w-4 h-4 text-amber-700 shrink-0" />
                   <span>개인정보 보호 안내</span>
@@ -130,13 +130,13 @@ export default function ChatTab({
                   >
                     <div className="flex items-end space-x-2 max-w-[85%]">
                       {!isUser && (
-                        <div className="w-8 h-8 rounded-full bg-slate-800 text-white flex items-center justify-center font-bold text-xs shrink-0 mb-1">
+                        <div className="w-8 h-8 rounded-full bg-slate-800 text-white flex items-center justify-center font-bold text-caption shrink-0 mb-1">
                           담당
                         </div>
                       )}
 
                       <div
-                        className={`rounded-xl px-4 py-3 text-sm leading-relaxed ${
+                        className={`rounded-xl px-4 py-3 text-body-sm lg:text-body-lg leading-relaxed ${
                           isUser
                             ? 'bg-[#006838] text-white'
                             : 'bg-white text-slate-800 border border-slate-200'
@@ -147,7 +147,7 @@ export default function ChatTab({
                             <div className="w-9 h-9 rounded-lg overflow-hidden shrink-0">
                               <ItemThumbnail item={msg.attachedItem} />
                             </div>
-                            <div className="text-xs leading-tight">
+                            <div className="text-caption leading-tight">
                               <div className="font-bold text-white">{msg.attachedItem.title}</div>
                               <div className="text-white/80">관리번호: {msg.attachedItem.id}</div>
                             </div>
@@ -157,7 +157,7 @@ export default function ChatTab({
                       </div>
                     </div>
 
-                    <span className="text-xs text-slate-500 mt-1 px-1">
+                    <span className="text-caption text-slate-500 mt-1 px-1">
                       {msg.time}
                     </span>
                   </div>
@@ -166,11 +166,11 @@ export default function ChatTab({
 
               {/* Typing Indicator */}
               {isTyping && (
-                <div className="flex items-center space-x-2 text-slate-500 text-sm pl-10">
+                <div className="flex items-center space-x-2 text-slate-500 text-body-sm lg:text-body-lg pl-10">
                   <div className="w-2 h-2 rounded-full bg-slate-500 animate-bounce"></div>
                   <div className="w-2 h-2 rounded-full bg-slate-500 animate-bounce [animation-delay:0.2s]"></div>
                   <div className="w-2 h-2 rounded-full bg-slate-500 animate-bounce [animation-delay:0.4s]"></div>
-                  <span className="text-sm font-medium text-slate-600 ml-1">
+                  <span className="text-body-sm lg:text-body-lg font-medium text-slate-600 ml-1">
                     {selectedCollege} 담당자가 답변을 작성 중입니다...
                   </span>
                 </div>
@@ -186,7 +186,7 @@ export default function ChatTab({
                   <button
                     key={q}
                     onClick={() => onSendMessage(q)}
-                    className="px-3.5 py-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-medium whitespace-nowrap border border-slate-200 transition"
+                    className="px-4 py-2.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-800 text-body-sm lg:text-body-lg font-medium whitespace-nowrap border border-slate-200 transition"
                   >
                     {q}
                   </button>
@@ -202,12 +202,12 @@ export default function ChatTab({
                 onChange={(e) => setChatInput(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && onSendMessage()}
                 placeholder="담당자에게 문의사항을 남겨주세요 (예: 습득물 번호, 특징 등)..."
-                className="flex-1 bg-slate-50 border border-slate-200 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#006838]"
+                className="flex-1 bg-slate-50 border border-slate-200 rounded-lg px-4 py-2.5 text-body-sm lg:text-body-lg focus:outline-none focus:ring-2 focus:ring-[#006838]"
               />
               <button
                 onClick={() => onSendMessage()}
                 disabled={!chatInput.trim()}
-                className={`px-4 py-2.5 rounded-lg flex items-center justify-center transition font-bold text-sm space-x-1.5 ${
+                className={`px-4 py-2.5 rounded-lg flex items-center justify-center transition font-bold text-body-sm lg:text-body-lg space-x-1.5 ${
                   chatInput.trim()
                     ? 'bg-[#006838] text-white hover:bg-[#004d2a]'
                     : 'bg-slate-200 text-slate-400 cursor-not-allowed'

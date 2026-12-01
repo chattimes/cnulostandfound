@@ -92,13 +92,13 @@ export default function AdminDashboard({
       {/* Admin Mode Summary Header */}
       <div className="bg-white rounded-xl p-6 border border-slate-200">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
+          <h1 className="text-2xl lg:text-section-title font-bold text-slate-900 tracking-tight">
             {adminCollege} 분실물 관리
           </h1>
           <button
             type="button"
             onClick={onResetData}
-            className="px-4 py-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-bold transition flex items-center space-x-1.5 self-start sm:self-auto border border-slate-200"
+            className="px-4 py-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-body-sm lg:text-body-lg font-bold transition flex items-center space-x-1.5 self-start sm:self-auto border border-slate-200"
           >
             <RotateCcw className="w-4 h-4" />
             <span>시연 데이터 초기화</span>
@@ -109,56 +109,56 @@ export default function AdminDashboard({
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-5">
           {/* Card 1: 보관 중 */}
           <div className="bg-slate-50 rounded-xl p-4 border border-slate-200">
-            <div className="flex items-center justify-between text-slate-600 mb-1.5">
-              <span className="text-sm font-semibold flex items-center gap-1.5">
+            <div className="flex flex-wrap items-center justify-between gap-1 text-slate-600 mb-1.5">
+              <span className="text-body-sm lg:text-body-lg font-semibold flex items-center gap-1.5">
                 <Building2 className="w-4 h-4 text-slate-500" />
                 보관 중
               </span>
             </div>
-            <div className="text-2xl font-bold text-slate-900">
-              {activeItems.length}<span className="text-sm font-normal text-slate-500 ml-1">건</span>
+            <div className="text-2xl lg:text-section-title font-bold text-slate-900">
+              {activeItems.length}<span className="text-body-sm lg:text-body-lg font-normal text-slate-500 ml-1">건</span>
             </div>
           </div>
 
           {/* Card 2: 수령 완료 */}
           <div className="bg-slate-50 rounded-xl p-4 border border-slate-200">
-            <div className="flex items-center justify-between text-slate-600 mb-1.5">
-              <span className="text-sm font-semibold flex items-center gap-1.5">
+            <div className="flex flex-wrap items-center justify-between gap-1 text-slate-600 mb-1.5">
+              <span className="text-body-sm lg:text-body-lg font-semibold flex items-center gap-1.5">
                 <CheckCircle className="w-4 h-4 text-slate-500" />
                 수령 완료
               </span>
             </div>
-            <div className="text-2xl font-bold text-slate-900">
-              {returnedCount}<span className="text-sm font-normal text-slate-500 ml-1">건</span>
+            <div className="text-2xl lg:text-section-title font-bold text-slate-900">
+              {returnedCount}<span className="text-body-sm lg:text-body-lg font-normal text-slate-500 ml-1">건</span>
             </div>
           </div>
 
           {/* Card 3: 14일 보관 만료 임박 */}
           <div className="bg-slate-50 rounded-xl p-4 border border-slate-200">
-            <div className="flex items-center justify-between text-slate-600 mb-1.5">
-              <span className="text-sm font-semibold flex items-center gap-1.5">
+            <div className="flex flex-wrap items-center justify-between gap-1 text-slate-600 mb-1.5">
+              <span className="text-body-sm lg:text-body-lg font-semibold flex items-center gap-1.5">
                 <AlertTriangle className="w-4 h-4 text-rose-600" />
                 보관 만료 임박
               </span>
-              <span className="text-xs bg-rose-100 text-rose-700 px-2 py-0.5 rounded font-bold">
+              <span className="text-caption bg-rose-100 text-rose-700 px-2 py-0.5 rounded font-bold">
                 D-5 이하
               </span>
             </div>
-            <div className="text-2xl font-bold text-rose-600">
-              {urgentCount}<span className="text-sm font-normal text-slate-500 ml-1">건</span>
+            <div className="text-2xl lg:text-section-title font-bold text-rose-600">
+              {urgentCount}<span className="text-body-sm lg:text-body-lg font-normal text-slate-500 ml-1">건</span>
             </div>
           </div>
 
           {/* Card 4: 개인정보 보호 처리 */}
           <div className="bg-slate-50 rounded-xl p-4 border border-slate-200">
-            <div className="flex items-center justify-between text-slate-600 mb-1.5">
-              <span className="text-sm font-semibold flex items-center gap-1.5">
+            <div className="flex flex-wrap items-center justify-between gap-1 text-slate-600 mb-1.5">
+              <span className="text-body-sm lg:text-body-lg font-semibold flex items-center gap-1.5">
                 <ShieldCheck className="w-4 h-4 text-slate-500" />
                 개인정보 보호 처리
               </span>
             </div>
-            <div className="text-2xl font-bold text-slate-900">
-              {privacyMaskedCount}<span className="text-sm font-normal text-slate-500 ml-1">건</span>
+            <div className="text-2xl lg:text-section-title font-bold text-slate-900">
+              {privacyMaskedCount}<span className="text-body-sm lg:text-body-lg font-normal text-slate-500 ml-1">건</span>
             </div>
           </div>
         </div>
@@ -173,29 +173,29 @@ export default function AdminDashboard({
               <div className="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 border border-slate-200 flex items-center justify-center">
                 <PlusCircle className="w-5 h-5" />
               </div>
-              <h2 className="text-lg font-bold text-slate-900">신규 습득물 등록</h2>
+              <h2 className="text-card-title lg:text-section-title font-bold text-slate-900">신규 습득물 등록</h2>
             </div>
 
             <form onSubmit={handleRegisterItem} className="space-y-4">
               <div>
-                <label className="block text-sm font-bold text-slate-700 mb-1.5">물품명 *</label>
+                <label className="block text-body-sm lg:text-body-lg font-bold text-slate-700 mb-1.5">물품명 *</label>
                 <input
                   type="text"
                   required
                   value={newTitle}
                   onChange={(e) => setNewTitle(e.target.value)}
                   placeholder="예: 갈색 가죽 장지갑, 무선 마우스 등"
-                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-[#006838] focus:outline-none"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3.5 py-2.5 text-body-sm lg:text-body-lg focus:ring-2 focus:ring-[#006838] focus:outline-none"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-sm font-bold text-slate-700 mb-1.5">카테고리</label>
+                  <label className="block text-body-sm lg:text-body-lg font-bold text-slate-700 mb-1.5">카테고리</label>
                   <select
                     value={newCategory}
                     onChange={(e) => setNewCategory(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2.5 text-sm font-medium focus:ring-2 focus:ring-[#006838] focus:outline-none"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2.5 text-body-sm lg:text-body-lg font-medium focus:ring-2 focus:ring-[#006838] focus:outline-none"
                   >
                     {CATEGORIES.filter(c => c !== "전체").map(c => (
                       <option key={c} value={c}>{c}</option>
@@ -204,25 +204,25 @@ export default function AdminDashboard({
                 </div>
 
                 <div>
-                  <label className="block text-sm font-bold text-slate-700 mb-1.5">습득 장소</label>
+                  <label className="block text-body-sm lg:text-body-lg font-bold text-slate-700 mb-1.5">습득 장소</label>
                   <input
                     type="text"
                     value={newPlace}
                     onChange={(e) => setNewPlace(e.target.value)}
                     placeholder="예: 1층 로비"
-                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2.5 text-sm focus:ring-2 focus:ring-[#006838] focus:outline-none"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2.5 text-body-sm lg:text-body-lg focus:ring-2 focus:ring-[#006838] focus:outline-none"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-sm font-bold text-slate-700 mb-1.5">세부 특징 및 식별 정보</label>
+                <label className="block text-body-sm lg:text-body-lg font-bold text-slate-700 mb-1.5">세부 특징 및 식별 정보</label>
                 <textarea
                   rows={2}
                   value={newDesc}
                   onChange={(e) => setNewDesc(e.target.value)}
                   placeholder="스크래치 위치, 내부 소지품 특징 등..."
-                  className="w-full bg-slate-50 border border-slate-200 rounded-lg p-3 text-sm focus:ring-2 focus:ring-[#006838] focus:outline-none"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-lg p-3 text-body-sm lg:text-body-lg focus:ring-2 focus:ring-[#006838] focus:outline-none"
                 />
               </div>
 
@@ -235,7 +235,7 @@ export default function AdminDashboard({
                   onChange={(e) => setNewIsBlurred(e.target.checked)}
                   className="mt-1 w-4 h-4 text-[#006838] rounded focus:ring-[#006838]"
                 />
-                <label htmlFor="privacyBlur" className="text-sm text-amber-950 font-medium cursor-pointer">
+                <label htmlFor="privacyBlur" className="text-body-sm lg:text-body-lg text-amber-950 font-medium cursor-pointer">
                   <strong className="font-bold flex items-center gap-1 text-amber-900">
                     <ShieldCheck className="w-4 h-4 text-amber-700" />
                     개인정보 포함 물품 자동 블러 처리
@@ -246,7 +246,7 @@ export default function AdminDashboard({
 
               <button
                 type="submit"
-                className="w-full py-3 bg-[#006838] hover:bg-[#004d2a] text-white rounded-lg text-sm font-bold transition flex items-center justify-center space-x-2"
+                className="w-full py-3 bg-[#006838] hover:bg-[#004d2a] text-white rounded-lg text-body-sm lg:text-body-lg font-bold transition flex items-center justify-center space-x-2"
               >
                 <PlusCircle className="w-4 h-4" />
                 <span>습득물 등록하기</span>
@@ -261,23 +261,23 @@ export default function AdminDashboard({
                 <div className="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 border border-slate-200 flex items-center justify-center">
                   <MessageSquare className="w-4 h-4" />
                 </div>
-                <h3 className="text-base font-bold text-slate-900">
+                <h3 className="text-body-lg lg:text-card-title font-bold text-slate-900">
                   {adminCollege} 학생 문의 응대
                 </h3>
               </div>
             </div>
 
-            <div className="h-52 overflow-y-auto bg-slate-50 rounded-lg p-3 space-y-2.5 border border-slate-200 text-sm">
+            <div className="h-52 overflow-y-auto bg-slate-50 rounded-lg p-3 space-y-2.5 border border-slate-200 text-body-sm lg:text-body-lg">
               {adminChatMessages.filter(m => m.sender !== 'system').map(m => (
                 <div key={m.id} className={`flex flex-col ${m.sender === 'user' ? 'items-start' : 'items-end'}`}>
-                  <div className={`px-3 py-2 rounded-xl max-w-[85%] text-sm leading-relaxed ${m.sender === 'user' ? 'bg-white border border-slate-200 text-slate-800' : 'bg-[#006838] text-white'
+                  <div className={`px-3 py-2 rounded-xl max-w-[85%] text-body-sm lg:text-body-lg leading-relaxed ${m.sender === 'user' ? 'bg-white border border-slate-200 text-slate-800' : 'bg-[#006838] text-white'
                     }`}>
-                    <span className="text-xs opacity-75 block mb-0.5 font-bold">
+                    <span className="text-caption opacity-75 block mb-0.5 font-bold">
                       {m.sender === 'user' ? '학생 문의' : `${adminCollege} 담당자`}
                     </span>
                     <span className="whitespace-pre-line">{m.text}</span>
                   </div>
-                  <span className="text-xs text-slate-500 mt-0.5 px-1">{m.time}</span>
+                  <span className="text-caption text-slate-500 mt-0.5 px-1">{m.time}</span>
                 </div>
               ))}
             </div>
@@ -288,12 +288,12 @@ export default function AdminDashboard({
                 value={adminInput}
                 onChange={(e) => setAdminInput(e.target.value)}
                 placeholder={`${adminCollege} 담당자로 답장 작성...`}
-                className="flex-1 bg-slate-50 border border-slate-200 rounded-lg px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-[#006838] focus:outline-none"
+                className="flex-1 bg-slate-50 border border-slate-200 rounded-lg px-3.5 py-2.5 text-body-sm lg:text-body-lg focus:ring-2 focus:ring-[#006838] focus:outline-none"
               />
               <button
                 type="submit"
                 disabled={!adminInput.trim()}
-                className="px-4 py-2.5 bg-[#006838] text-white rounded-lg text-sm font-bold hover:bg-[#004d2a] disabled:opacity-50 transition flex items-center gap-1.5"
+                className="px-4 py-2.5 bg-[#006838] text-white rounded-lg text-body-sm lg:text-body-lg font-bold hover:bg-[#004d2a] disabled:opacity-50 transition flex items-center gap-1.5"
               >
                 <Send className="w-4 h-4" />
                 <span>답장</span>
@@ -305,14 +305,14 @@ export default function AdminDashboard({
         {/* Right Column: 재고 & 폐기 관리 리스트 (7 Cols) */}
         <div className="lg:col-span-7 space-y-4">
           <div className="bg-white rounded-xl p-6 border border-slate-200">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-200 gap-3">
-              <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+            <div className="flex flex-col xl:flex-row xl:items-center justify-between pb-4 border-b border-slate-200 gap-3">
+              <h2 className="text-card-title lg:text-section-title font-bold text-slate-900 flex items-center gap-2">
                 <PackageCheck className="w-5 h-5 text-slate-600" />
                 보관 물품 관리
               </h2>
 
               {/* Status Filters */}
-              <div className="flex space-x-1 bg-slate-100 p-1 rounded-lg">
+              <div className="flex space-x-1 bg-slate-100 p-1 rounded-lg self-start xl:self-auto">
                 {[
                   { key: 'all', label: '전체' },
                   { key: '보관중', label: '보관중' },
@@ -322,7 +322,7 @@ export default function AdminDashboard({
                   <button
                     key={tab.key}
                     onClick={() => setStatusFilter(tab.key)}
-                    className={`px-3 py-1.5 text-sm font-semibold rounded-md transition ${statusFilter === tab.key
+                    className={`px-2.5 sm:px-3 py-2.5 text-body-sm lg:text-body-lg font-semibold rounded-md transition whitespace-nowrap ${statusFilter === tab.key
                         ? 'bg-[#006838] text-white'
                         : 'text-slate-600 hover:text-slate-900'
                       }`}
@@ -336,7 +336,7 @@ export default function AdminDashboard({
             {/* Inventory Item Cards */}
             <div className="space-y-3 mt-4 max-h-[680px] overflow-y-auto pr-1">
               {filteredItems.length === 0 ? (
-                <div className="text-center py-12 text-slate-500 text-sm">
+                <div className="text-center py-12 text-slate-500 text-body-sm lg:text-body-lg">
                   선택한 상태 조건의 습득물이 없습니다.
                 </div>
               ) : (
@@ -347,7 +347,7 @@ export default function AdminDashboard({
                   return (
                     <div
                       key={item.id}
-                      className={`p-4 rounded-xl border transition flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 ${isReturned ? 'bg-slate-50 border-slate-200 opacity-80' :
+                      className={`p-4 rounded-xl border transition flex flex-col xl:flex-row items-start xl:items-center justify-between gap-3 ${isReturned ? 'bg-slate-50 border-slate-200 opacity-80' :
                           isDisposed ? 'bg-rose-50/40 border-rose-200 opacity-70' :
                             'bg-white border-slate-200 hover:border-slate-300'
                         }`}
@@ -359,26 +359,26 @@ export default function AdminDashboard({
 
                         <div className="min-w-0">
                           <div className="flex items-center space-x-1.5 mb-1 flex-wrap gap-y-1">
-                            <span className="text-xs font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded">
+                            <span className="text-caption font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded">
                               {item.id}
                             </span>
-                            <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${isReturned ? 'bg-slate-800 text-white' :
+                            <span className={`text-caption font-bold px-2 py-0.5 rounded-full ${isReturned ? 'bg-slate-800 text-white' :
                                 isDisposed ? 'bg-rose-600 text-white' :
                                   item.daysRemaining <= 5 ? 'bg-rose-100 text-rose-700' :
                                     'bg-slate-100 text-slate-800'
                               }`}>
                               {isReturned ? '수령 완료(반환)' : isDisposed ? '폐기 처리됨' : formatDaysRemainingLabel(item.daysRemaining)}
                             </span>
-                            <span className="text-xs font-medium text-slate-500">
+                            <span className="text-caption font-medium text-slate-500">
                               {item.category}
                             </span>
                           </div>
 
-                          <h4 className="text-base font-bold text-slate-900 truncate max-w-[300px]">
+                          <h4 className="text-body-lg font-bold text-slate-900 truncate max-w-[300px]">
                             {item.title}
                           </h4>
 
-                          <div className="flex items-center space-x-2 text-sm text-slate-600 mt-1">
+                          <div className="flex flex-wrap items-center gap-x-2 text-body-sm lg:text-body-lg text-slate-600 mt-1">
                             <span className="flex items-center gap-1">
                               <MapPin className="w-3.5 h-3.5 text-slate-400" />
                               {item.place}
@@ -390,14 +390,14 @@ export default function AdminDashboard({
                       </div>
 
                       {/* Action Status Change Buttons */}
-                      <div className="flex items-center space-x-2 shrink-0 w-full sm:w-auto justify-end pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100">
+                      <div className="flex items-center space-x-2 shrink-0 w-full xl:w-auto justify-end pt-2 xl:pt-0 border-t xl:border-t-0 border-slate-100">
                         {!isReturned && (
                           <button
                             onClick={() => {
                               onUpdateStatus(item.id, "반환완료");
                               showToast(`[${item.title}] 수령 완료 처리되었습니다.`);
                             }}
-                            className="px-3 py-2 bg-[#006838] hover:bg-[#004d2a] text-white rounded-lg text-sm font-bold transition flex items-center space-x-1"
+                            className="px-3.5 py-2.5 bg-[#006838] hover:bg-[#004d2a] text-white rounded-lg text-body-sm lg:text-body-lg font-bold transition flex items-center space-x-1 whitespace-nowrap"
                           >
                             <CheckCircle2 className="w-4 h-4" />
                             <span>수령 완료</span>
@@ -410,7 +410,7 @@ export default function AdminDashboard({
                               onUpdateStatus(item.id, "폐기됨");
                               showToast(`[${item.title}] 폐기 처리되었습니다.`);
                             }}
-                            className="px-3 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-lg text-sm font-bold transition flex items-center space-x-1"
+                            className="px-3.5 py-2.5 whitespace-nowrap bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-lg text-body-sm lg:text-body-lg font-bold transition flex items-center space-x-1"
                           >
                             <Trash2 className="w-4 h-4" />
                             <span>폐기 처리</span>
@@ -423,7 +423,7 @@ export default function AdminDashboard({
                               onUpdateStatus(item.id, "보관중");
                               showToast(`[${item.title}] 보관 중 상태로 복원되었습니다.`);
                             }}
-                            className="px-2.5 py-2 text-[#006838] hover:underline text-sm font-medium"
+                            className="px-3 py-2.5 whitespace-nowrap text-[#006838] hover:underline text-body-sm lg:text-body-lg font-medium"
                           >
                             보관중 복원
                           </button>

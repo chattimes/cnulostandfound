@@ -14,10 +14,10 @@ export default function ItemDetailModal({ item, onClose, onClaim }) {
         {/* Modal Header */}
         <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between sticky top-0 bg-white z-20">
           <div className="flex items-center space-x-2 flex-wrap gap-y-1">
-            <span className="text-xs font-bold bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded-md">
+            <span className="text-caption font-bold bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded-md">
               {item.id}
             </span>
-            <span className={`text-xs font-bold px-2.5 py-0.5 rounded-full ${
+            <span className={`text-caption font-bold px-2.5 py-0.5 rounded-full ${
               item.status === "반환완료"
                 ? 'bg-slate-800 text-white'
                 : item.daysRemaining <= 5
@@ -26,13 +26,13 @@ export default function ItemDetailModal({ item, onClose, onClaim }) {
             }`}>
               {item.status === "반환완료" ? "수령 완료됨" : formatDaysRemainingLabel(item.daysRemaining, "보관 만료")}
             </span>
-            <span className="text-xs font-medium text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-md">
+            <span className="text-caption font-medium text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-md">
               {item.category}
             </span>
           </div>
           <button
             onClick={onClose}
-            className="p-2 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition"
+            className="p-3 shrink-0 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition"
             aria-label="닫기"
           >
             <X className="w-5 h-5" />
@@ -48,16 +48,16 @@ export default function ItemDetailModal({ item, onClose, onClaim }) {
 
           {/* Title & Storage Badge */}
           <div>
-            <span className="text-xs font-bold text-slate-700 bg-slate-100 px-2.5 py-1 rounded-md border border-slate-200">
+            <span className="text-caption font-bold text-slate-700 bg-slate-100 px-2.5 py-1 rounded-md border border-slate-200">
               {item.storageHub} 보관
             </span>
-            <h2 className="text-xl font-bold text-slate-900 mt-2.5 leading-snug">
+            <h2 className="text-card-title lg:text-2xl font-bold text-slate-900 mt-2.5 leading-snug">
               {item.title}
             </h2>
           </div>
 
           {/* Specification Table */}
-          <div className="space-y-2.5 bg-slate-50 rounded-xl p-4 border border-slate-200 text-sm">
+          <div className="space-y-2.5 bg-slate-50 rounded-xl p-4 border border-slate-200 text-body-sm lg:text-body-lg">
             <div className="flex justify-between items-start gap-4">
               <span className="text-slate-500 font-medium shrink-0">습득 장소</span>
               <span className="text-slate-900 font-bold text-right">{item.place}</span>
@@ -79,17 +79,17 @@ export default function ItemDetailModal({ item, onClose, onClaim }) {
 
           {/* Detailed Description */}
           <div>
-            <h3 className="text-sm font-bold text-slate-800 mb-1.5 flex items-center gap-1.5">
+            <h3 className="text-body-sm lg:text-body-lg font-bold text-slate-800 mb-1.5 flex items-center gap-1.5">
               <AlignLeft className="w-4 h-4 text-slate-600" />
               물품 세부 특징 및 상태
             </h3>
-            <p className="text-sm text-slate-700 bg-slate-50 p-4 rounded-xl border border-slate-200 leading-relaxed">
+            <p className="text-body-sm lg:text-body-lg text-slate-700 bg-slate-50 p-4 rounded-xl border border-slate-200 leading-relaxed">
               {item.description}
             </p>
           </div>
 
           {/* Caution / How to Claim */}
-          <div className="bg-amber-50 rounded-xl p-4 border border-amber-200 text-sm text-amber-950 leading-relaxed">
+          <div className="bg-amber-50 rounded-xl p-4 border border-amber-200 text-body-sm lg:text-body-lg text-amber-950 leading-relaxed">
             <strong className="font-bold flex items-center gap-1.5 mb-1.5">
               <CheckCheck className="w-4 h-4 text-amber-700" />
               수령 및 본인 확인 안내
@@ -102,7 +102,7 @@ export default function ItemDetailModal({ item, onClose, onClaim }) {
         <div className="p-4 sm:p-5 border-t border-slate-200 bg-white sticky bottom-0">
           <button
             onClick={() => onClaim(item)}
-            className="w-full py-3 bg-[#006838] hover:bg-[#004d2a] text-white rounded-lg font-bold text-sm transition flex items-center justify-center space-x-2"
+            className="w-full py-3 bg-[#006838] hover:bg-[#004d2a] text-white rounded-lg font-bold text-body-sm lg:text-body-lg transition flex items-center justify-center space-x-2"
           >
             <MessageSquare className="w-4 h-4" />
             <span>이 물건 내 것 같아요 ({item.storageHub} 담당자 채팅하기)</span>
