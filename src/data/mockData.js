@@ -92,5 +92,3 @@ export const INITIAL_LOST_ITEMS = [
 ];
 
 export const CATEGORIES = ["전체", "지갑/카드", "이어폰/전자기기", "우산", "보조배터리/충전기", "키링/액세서리", "기타"];
-export const HUBS = ["전체", "제1학생회관", "제2학생회관"];
-export const AREAS = ["전체 구역", "인문대학", "사회과학대학", "경영대학/경제학부", "공과대학", "도서관(백도/홍도)", "기타 캠퍼스"];

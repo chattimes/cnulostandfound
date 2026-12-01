@@ -4,7 +4,8 @@ import {
   RotateCcw, SearchX, BellPlus, Clock, Building, ChevronRight,
   CreditCard, Headphones, Umbrella, BatteryCharging, Sparkles, Box, CheckCircle2
 } from 'lucide-react';
-import { HUBS, CATEGORIES, AREAS } from '../data/mockData';
+import { CATEGORIES } from '../data/mockData';
+import { COLLEGES } from '../data/colleges';
 import ItemIllustration from './ItemIllustration';
 
 export default function SearchTab({
@@ -31,7 +32,7 @@ export default function SearchTab({
     }
   };
 
-  const hasFilterActive = selectedHub !== "전체" || selectedCategory !== "전체" || selectedArea !== "전체 구역" || searchQuery !== "";
+  const hasFilterActive = selectedHub !== "전체" || selectedCategory !== "전체" || searchQuery !== "";
 
   return (
     <div className="space-y-4">
@@ -60,56 +61,24 @@ export default function SearchTab({
           )}
         </div>
 
-        {/* Filter Controls: Hub Pills + Area Dropdown */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-          {/* Storage Hub Pill Selection */}
-          <div className="flex-1">
-            <div className="text-[11px] font-bold text-slate-500 mb-1.5 flex items-center justify-between">
-              <span className="flex items-center gap-1">
-                <Building2 className="w-3.5 h-3.5 text-[#006838]" />
-                통합 보관 거점 선택
-              </span>
-              <span className="text-[10.5px] text-slate-400">제1·2학생회관 2곳으로 통합 운영</span>
-            </div>
-            <div className="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-2xl">
-              {HUBS.map((hub) => {
-                const isSelected = selectedHub === hub;
-                return (
-                  <button
-                    key={hub}
-                    onClick={() => setSelectedHub(hub)}
-                    className={`py-2 text-xs font-bold rounded-xl transition-all flex flex-col items-center justify-center ${isSelected
-                      ? 'bg-[#006838] text-white shadow-sm'
-                      : 'text-slate-600 hover:bg-white/60'
-                      }`}
-                  >
-                    <span>{hub}</span>
-                    <span className={`text-[9.5px] font-normal ${isSelected ? 'text-emerald-200' : 'text-slate-400'}`}>
-                      {hub === "제1학생회관" ? "인문·사회·자연" : hub === "제2학생회관" ? "공과·경영·농생" : "전체 물품"}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* College Campus Area Dropdown */}
-          <div className="md:w-64">
-            <div className="text-[11px] font-bold text-slate-500 mb-1.5 flex items-center gap-1">
-              <MapPin className="w-3.5 h-3.5 text-[#006838]" />
-              습득 단과대 구역 필터
-            </div>
-            <div className="bg-slate-100 px-3 py-2.5 rounded-2xl border border-slate-200 flex items-center justify-between">
-              <select
-                value={selectedArea}
-                onChange={(e) => setSelectedArea(e.target.value)}
-                className="w-full text-xs font-semibold text-slate-700 bg-transparent focus:outline-none cursor-pointer"
-              >
-                {AREAS.map((area) => (
-                  <option key={area} value={area}>{area}</option>
-                ))}
-              </select>
-            </div>
+        {/* Filter Controls: College Dropdown */}
+        <div>
+          <label htmlFor="search-college-select" className="text-[11px] font-bold text-slate-500 mb-1.5 flex items-center gap-1">
+            <Building2 className="w-3.5 h-3.5 text-[#006838]" />
+            단과대학
+          </label>
+          <div className="bg-slate-100 px-3 py-2.5 rounded-2xl border border-slate-200 flex items-center justify-between">
+            <select
+              id="search-college-select"
+              value={selectedHub}
+              onChange={(e) => setSelectedHub(e.target.value)}
+              className="w-full text-xs font-semibold text-slate-700 bg-transparent focus:outline-none cursor-pointer"
+            >
+              <option value="전체">전체 단과대</option>
+              {COLLEGES.map((college) => (
+                <option key={college} value={college}>{college}</option>
+              ))}
+            </select>
           </div>
         </div>
 
@@ -154,7 +123,6 @@ export default function SearchTab({
             onClick={() => {
               setSelectedHub("전체");
               setSelectedCategory("전체");
-              setSelectedArea("전체 구역");
               setSearchQuery("");
             }}
             className="text-xs text-slate-400 hover:text-[#006838] flex items-center space-x-1 underline font-medium"

@@ -127,17 +127,19 @@ export default function App() {
   // Filtered items
   const filteredItems = useMemo(() => {
       return items.filter((item) => {
-        const matchHub = selectedHub === "전체" || item.storageHub === selectedHub;
+        const matchHub = selectedHub === "전체" ||
+          item.storageHub === selectedHub ||
+          item.buildingArea === selectedHub ||
+          (selectedHub === "경영대학" && item.buildingArea === "경영대학/경제학부");
         const matchCategory = selectedCategory === "전체" || item.category === selectedCategory;
-        const matchArea = selectedArea === "전체 구역" || item.buildingArea === selectedArea;
         const matchQuery = searchQuery.trim() === "" ||
           item.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
           item.place.toLowerCase().includes(searchQuery.toLowerCase()) ||
           item.description.toLowerCase().includes(searchQuery.toLowerCase());
 
-        return matchHub && matchCategory && matchArea && matchQuery;
+        return matchHub && matchCategory && matchQuery;
       });
-  }, [items, selectedHub, selectedCategory, selectedArea, searchQuery]);
+  }, [items, selectedHub, selectedCategory, searchQuery]);
 
   // Handle claim item from modal
   const handleClaimItem = (item) => {

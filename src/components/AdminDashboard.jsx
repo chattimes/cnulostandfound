@@ -4,7 +4,8 @@ import {
   PlusCircle, PackageCheck, Trash2, Send, CheckCircle2, RotateCcw,
   Sparkles, MessageSquare, ArrowUpRight, Clock, MapPin
 } from 'lucide-react';
-import { CATEGORIES, AREAS, HUBS } from '../data/mockData';
+import { CATEGORIES } from '../data/mockData';
+import { COLLEGES } from '../data/colleges';
 import ItemIllustration from './ItemIllustration';
 
 export default function AdminDashboard({
@@ -251,8 +252,8 @@ export default function AdminDashboard({
                     onChange={(e) => setNewArea(e.target.value)}
                     className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium focus:ring-2 focus:ring-[#006838] focus:outline-none"
                   >
-                    {AREAS.filter(a => a !== "전체 구역").map(a => (
-                      <option key={a} value={a}>{a}</option>
+                    {COLLEGES.map(c => (
+                      <option key={c} value={c}>{c}</option>
                     ))}
                   </select>
                 </div>

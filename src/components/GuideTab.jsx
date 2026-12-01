@@ -3,7 +3,8 @@ import {
   AlertTriangle, ShieldX, MapPin, BellRing, CheckCircle,
   HelpCircle, Sparkles, Building
 } from 'lucide-react';
-import { CATEGORIES, AREAS } from '../data/mockData';
+import { CATEGORIES } from '../data/mockData';
+import { COLLEGES } from '../data/colleges';
 import CampusMap from './CampusMap';
 
 export default function GuideTab({ onAlertSubmit }) {
@@ -146,10 +147,11 @@ export default function GuideTab({ onAlertSubmit }) {
                                 </div>
 
                                 <div>
-                                  <label className="block text-xs font-bold text-slate-700 mb-1.5">분실 예상 구역</label>
+                                  <label className="block text-xs font-bold text-slate-700 mb-1.5">분실 예상 단과대</label>
                                   <select className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-3.5 py-2.5 text-xs font-medium focus:ring-2 focus:ring-[#006838] focus:outline-none">
-                                    {AREAS.map(a => (
-                                      <option key={a} value={a}>{a}</option>
+                                    <option value="">전체/잘 모름</option>
+                                    {COLLEGES.map(c => (
+                                      <option key={c} value={c}>{c}</option>
                                     ))}
                                   </select>
                                 </div>
