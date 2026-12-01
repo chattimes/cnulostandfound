@@ -63,7 +63,6 @@ export default function App() {
 
   // Tab: 'search' | 'chat' | 'guide'
   const [activeTab, setActiveTab] = useState("search");
-  const [noticeOpen, setNoticeOpen] = useState(true);
 
   const [items, setItems] = useState(readStoredItems);
   const [messages, setMessages] = useState(readStoredMessages);
@@ -326,7 +325,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 antialiased font-sans flex flex-col">
+    <div className="min-h-screen bg-[#F8FAFC] text-slate-900 antialiased font-sans flex flex-col">
       {/* Header */}
       <Header
         activeTab={activeTab}
@@ -339,14 +338,14 @@ export default function App() {
 
       {/* Global Toast Notification */}
       {toastMessage && (
-        <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-md bg-slate-900 text-white text-xs sm:text-sm px-4 py-3 rounded-2xl shadow-lg border border-slate-700 flex items-center space-x-2.5">
-          <BellRing className="w-5 h-5 text-emerald-400 shrink-0" />
+        <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-md bg-slate-900 text-white text-sm px-4 py-3 rounded-xl border border-slate-700 flex items-center space-x-2.5">
+          <BellRing className="w-5 h-5 text-white shrink-0" />
           <span className="leading-snug">{toastMessage}</span>
         </div>
       )}
 
       {/* Main Content Area */}
-      <div className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-4 sm:space-y-6">
+      <div className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 space-y-5">
         {isAdminRoute ? (
           adminAuth && adminCollege ? (
             <AdminDashboard
@@ -367,9 +366,9 @@ export default function App() {
           )
         ) : (
           <>
-            <NoticeBanner isOpen={noticeOpen} onToggle={() => setNoticeOpen(!noticeOpen)} />
+            <NoticeBanner />
 
-            <main className="pb-20 md:pb-8">
+            <main className="pb-16 md:pb-6">
               {activeTab === "search" && (
                 <SearchTab
                   searchQuery={searchQuery}
