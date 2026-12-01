@@ -78,7 +78,7 @@ export function createDefaultCollegeMessages(college) {
       id: 1,
       sender: "admin",
       text: `안녕하세요. ${college} 분실물 담당자입니다. 찾으시는 물건이나 수령 관련 문의를 남겨 주세요.`,
-      time: "오전 10:00"
+      time: getCurrentTimeString()
     }
   ];
 }
