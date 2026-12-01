@@ -288,12 +288,12 @@ export default function AdminDashboard({
                 value={adminInput}
                 onChange={(e) => setAdminInput(e.target.value)}
                 placeholder={`${adminCollege} 담당자로 답장 작성...`}
-                className="flex-1 bg-slate-50 border border-slate-200 rounded-lg px-3.5 py-2.5 text-body-sm lg:text-body-lg focus:ring-2 focus:ring-[#006838] focus:outline-none"
+                className="flex-1 min-w-0 bg-slate-50 border border-slate-200 rounded-lg px-3.5 py-2.5 text-body-sm lg:text-body-lg focus:ring-2 focus:ring-[#006838] focus:outline-none"
               />
               <button
                 type="submit"
                 disabled={!adminInput.trim()}
-                className="px-4 py-2.5 bg-[#006838] text-white rounded-lg text-body-sm lg:text-body-lg font-bold hover:bg-[#004d2a] disabled:opacity-50 transition flex items-center gap-1.5"
+                className="shrink-0 whitespace-nowrap px-4 py-2.5 bg-[#006838] text-white rounded-lg text-body-sm lg:text-body-lg font-bold hover:bg-[#004d2a] disabled:opacity-50 transition flex items-center gap-1.5"
               >
                 <Send className="w-4 h-4" />
                 <span>답장</span>
@@ -354,7 +354,7 @@ export default function AdminDashboard({
                     >
                       <div className="flex items-center space-x-3.5 min-w-0">
                         <div className="w-16 h-16 rounded-lg shrink-0 overflow-hidden bg-slate-100 border border-slate-200">
-                          <ItemThumbnail item={item} />
+                          <ItemThumbnail item={item} compact />
                         </div>
 
                         <div className="min-w-0">

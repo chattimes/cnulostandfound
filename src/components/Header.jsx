@@ -30,22 +30,29 @@ export default function Header({
                 className="w-full h-full object-contain"
               />
             </div>
-            <span className="font-bold text-body-sm sm:text-card-title tracking-tight truncate">
-              전남대 통합 분실물 센터
-            </span>
+            <div className="min-w-0 flex flex-col">
+              <span className="font-bold text-body-sm sm:text-card-title tracking-tight truncate">
+                전남대 통합 분실물 센터
+              </span>
+              {isAdminRoute && adminCollege && (
+                <span className="sm:hidden text-caption font-medium text-white/85 leading-tight truncate">
+                  {adminCollege} 관리자
+                </span>
+              )}
+            </div>
           </div>
 
           {/* Right / Center: Student Menu Tabs OR Admin Header Controls */}
           {isAdminRoute ? (
             <div className="flex items-center space-x-2.5 shrink-0">
               {adminCollege && (
-                <span className="text-caption lg:text-body-sm font-bold bg-[#004d2a] px-3.5 py-2 rounded-lg border border-white/15">
+                <span className="hidden sm:inline-flex items-center whitespace-nowrap text-caption lg:text-body-sm font-bold bg-[#004d2a] px-3.5 py-2 rounded-lg border border-white/15">
                   {adminCollege} 관리자
                 </span>
               )}
               <button
                 onClick={onAdminLogout}
-                className="min-h-[44px] px-4 py-2 rounded-lg bg-white text-[#006838] hover:bg-slate-100 text-caption lg:text-body-sm font-bold transition flex items-center space-x-1.5"
+                className="shrink-0 whitespace-nowrap min-h-[44px] px-4 py-2 rounded-lg bg-white text-[#006838] hover:bg-slate-100 text-caption lg:text-body-sm font-bold transition flex items-center space-x-1.5"
               >
                 <LogOut className="w-4 h-4" />
                 <span>나가기</span>

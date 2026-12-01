@@ -19,29 +19,51 @@ const ORIGINAL_ILLUSTRATION_IDS = new Set([
   "CNU-2024-1117-06"
 ]);
 
-function getCategoryIcon(category) {
+function getCategoryIcon(category, sizeClass = "w-12 h-12") {
+  const iconProps = { className: `${sizeClass} text-slate-600`, strokeWidth: 1.6 };
   switch (category) {
     case "지갑/카드":
-      return <CreditCard className="w-12 h-12 text-slate-600" strokeWidth={1.6} />;
+      return <CreditCard {...iconProps} />;
     case "이어폰/전자기기":
-      return <Headphones className="w-12 h-12 text-slate-600" strokeWidth={1.6} />;
+      return <Headphones {...iconProps} />;
     case "우산":
-      return <Umbrella className="w-12 h-12 text-slate-600" strokeWidth={1.6} />;
+      return <Umbrella {...iconProps} />;
     case "보조배터리/충전기":
-      return <BatteryCharging className="w-12 h-12 text-slate-600" strokeWidth={1.6} />;
+      return <BatteryCharging {...iconProps} />;
     case "키링/액세서리":
-      return <Sparkles className="w-12 h-12 text-slate-600" strokeWidth={1.6} />;
+      return <Sparkles {...iconProps} />;
     default:
-      return <Package className="w-12 h-12 text-slate-600" strokeWidth={1.6} />;
+      return <Package {...iconProps} />;
   }
 }
 
-export default function ItemThumbnail({ item, className = "", isDetail = false }) {
+export default function ItemThumbnail({ item, className = "", isDetail = false, compact = false }) {
+  // 작은 썸네일(채팅 첨부 등)에서는 가림 안내 글자가 잘려 보이므로 자물쇠 아이콘만 보여 준다.
+  if (compact && item.isBlurred) {
+    return (
+      <div
+        className={`w-full h-full bg-slate-800 text-white flex items-center justify-center select-none ${className}`}
+        role="img"
+        aria-label="개인정보 보호 가림"
+      >
+        <Lock className="w-4 h-4" />
+      </div>
+    );
+  }
+
   if (ORIGINAL_ILLUSTRATION_IDS.has(item.id)) {
     return <ItemIllustration item={item} className={className} isDetail={isDetail} />;
   }
 
   const { category, isBlurred } = item;
+
+  if (compact) {
+    return (
+      <div className={`w-full h-full bg-slate-100 flex items-center justify-center select-none ${className}`}>
+        {getCategoryIcon(category, "w-5 h-5")}
+      </div>
+    );
+  }
 
   return (
     <div className={`relative w-full h-full rounded-xl overflow-hidden bg-slate-100 flex items-center justify-center p-2 select-none ${className}`}>

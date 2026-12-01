@@ -243,7 +243,7 @@ export default function App() {
       const botReply = {
         id: Date.now() + 1,
         sender: "admin",
-        text: `안녕하세요. ${targetHub} 분실물 담당자입니다. 해당 물품([${item.title}])은 ${targetHub}에서 보관 중입니다.\n\n본인 확인을 위해:\n${specificHint}\n\n확인되면 방문하실 날짜와 시간을 이 채팅으로 알려 주세요. 학생증을 지참해 방문하시면 수령증 작성 후 전달해 드립니다.`,
+        text: `안녕하세요. ${targetHub} 분실물 담당자입니다. '${item.title}' 물품은 ${targetHub}에서 보관 중입니다.\n\n본인 확인을 위해:\n${specificHint}\n\n확인되면 방문하실 날짜와 시간을 이 채팅으로 알려 주세요. 학생증을 지참해 방문하시면 수령증 작성 후 전달해 드립니다.`,
         time: replyTime
       };
 

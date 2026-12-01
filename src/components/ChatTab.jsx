@@ -90,7 +90,7 @@ export default function ChatTab({
               <div className="bg-slate-100 border-b border-slate-200 px-4 py-2.5 flex items-center justify-between">
                 <div className="flex items-center space-x-3 min-w-0">
                   <div className="w-10 h-10 rounded-lg overflow-hidden shrink-0 border border-slate-300">
-                    <ItemThumbnail item={attachedItem} />
+                    <ItemThumbnail item={attachedItem} compact />
                   </div>
                   <div className="min-w-0">
                     <span className="text-caption font-bold text-slate-600 block">문의 첨부된 분실물</span>
@@ -145,7 +145,7 @@ export default function ChatTab({
                         {msg.attachedItem && (
                           <div className="mb-2 p-2 bg-black/20 rounded-lg border border-white/20 flex items-center space-x-2.5">
                             <div className="w-9 h-9 rounded-lg overflow-hidden shrink-0">
-                              <ItemThumbnail item={msg.attachedItem} />
+                              <ItemThumbnail item={msg.attachedItem} compact />
                             </div>
                             <div className="text-caption leading-tight">
                               <div className="font-bold text-white">{msg.attachedItem.title}</div>
