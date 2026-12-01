@@ -365,8 +365,8 @@ export default function ItemIllustration({ item, className = "", isDetail = fals
           <div className="w-8 h-8 rounded-full bg-amber-400/20 border border-amber-400/40 flex items-center justify-center mb-1 text-amber-300 shadow-inner">
             <Lock className="w-4 h-4" />
           </div>
-          <span className="text-[11px] font-black text-white tracking-tight">🔒 개인정보 보호 가림</span>
-          <span className="text-[9.5px] text-emerald-200/90 font-medium mt-0.5 leading-tight">
+          <span className="text-caption font-bold text-white tracking-tight">개인정보 보호 가림</span>
+          <span className="text-caption text-emerald-100 font-medium mt-0.5 leading-tight">
             {isDetail ? "카드번호·학생증 사진 마스킹 완료 (본인 인증 후 해제)" : "관리자 확인 후 열람 가능"}
           </span>
         </div>

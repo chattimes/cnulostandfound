@@ -118,7 +118,7 @@ export default function SearchTab({
         <div className="text-card-title lg:text-section-title font-bold text-slate-900 flex items-center space-x-2">
           <span>보관 중인 습득물</span>
           <span className="bg-slate-200 text-slate-800 px-2.5 py-0.5 rounded-full text-body-sm lg:text-body-lg font-bold">
-            {filteredItems.length}건
+            {filteredItems.filter((it) => it.status !== "반환완료" && it.status !== "폐기됨").length}건
           </span>
         </div>
         {hasFilterActive && (
