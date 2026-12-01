@@ -314,7 +314,6 @@ export default function AdminDashboard({
                   <PackageCheck className="w-4 h-4 text-[#006838]" />
                   보관 물품 관리
                 </h2>
-                <p className="text-xs text-slate-500 mt-0.5">수령 완료(반환) 및 14일 경과 폐기 처리</p>
               </div>
 
               {/* Status Filters */}

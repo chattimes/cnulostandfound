@@ -408,6 +408,13 @@ export default function App() {
         )}
       </div>
 
+      {/* Footer Demo Disclaimer */}
+      <footer className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-24 md:pb-8 pt-2 text-center">
+        <p className="text-sm text-slate-500">
+          수업 과제로 만든 시연 페이지이며, 실제 분실물 정보가 아닙니다.
+        </p>
+      </footer>
+
       {/* Item Detail Modal */}
       {!isAdminRoute && (
         <ItemDetailModal

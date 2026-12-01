@@ -139,15 +139,15 @@ export default function SearchTab({
             <SearchX className="w-7 h-7" />
           </div>
           <h3 className="text-sm font-bold text-slate-700">조건에 맞는 습득물이 없습니다</h3>
-          <p className="text-xs text-slate-400 mt-1 max-w-sm mx-auto">
-            검색어나 필터를 변경해 보시거나, [습득물 안내 & 입고알림] 탭에서 비로그인 입고 알림을 신청해 두시면 등록 즉시 알려드립니다.
+          <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
+            검색어나 필터를 변경해 보시거나, [습득물 안내 & 입고알림] 탭에서 입고 알림을 신청해 주세요.
           </p>
           <button
             onClick={onGoToGuide}
-            className="mt-4 px-4 py-2.5 bg-[#006838] text-white rounded-xl text-xs font-bold hover:bg-[#00874a] transition shadow-sm inline-flex items-center space-x-1.5"
+            className="mt-4 px-4 py-2.5 bg-[#006838] text-white rounded-xl text-xs font-bold hover:bg-[#00874a] transition inline-flex items-center space-x-1.5"
           >
             <BellPlus className="w-4 h-4" />
-            <span>비로그인 입고 알림 신청하기</span>
+            <span>입고 알림 신청하기</span>
           </button>
         </div>
       ) : (
@@ -211,10 +211,6 @@ export default function SearchTab({
                     <span className="text-slate-300">·</span>
                     <span className="shrink-0">{item.foundDate.slice(5)}</span>
                   </div>
-
-                  <p className="text-[11px] text-slate-400 line-clamp-2 mt-1 leading-relaxed">
-                    {item.description}
-                  </p>
                 </div>
 
                 {/* Storage Hub Footer Badge */}
