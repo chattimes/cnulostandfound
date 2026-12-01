@@ -3,6 +3,7 @@ import {
   X, AlignLeft, CheckCheck, MessageSquare, Building
 } from 'lucide-react';
 import ItemThumbnail from './ItemThumbnail';
+import { formatDaysRemainingLabel } from '../utils/dateUtils';
 
 export default function ItemDetailModal({ item, onClose, onClaim }) {
   if (!item) return null;
@@ -21,7 +22,7 @@ export default function ItemDetailModal({ item, onClose, onClaim }) {
               item.status === "반환완료" ? 'bg-emerald-100 text-[#006838]' :
               item.daysRemaining <= 5 ? 'bg-rose-100 text-rose-600' : 'bg-emerald-100 text-[#006838]'
             }`}>
-              {item.status === "반환완료" ? "수령 완료됨" : `보관 만료 D-${item.daysRemaining}`}
+              {item.status === "반환완료" ? "수령 완료됨" : formatDaysRemainingLabel(item.daysRemaining, "보관 만료")}
             </span>
             <span className="text-xs font-semibold text-slate-500 bg-slate-50 px-2 py-0.5 rounded">
               {item.category}

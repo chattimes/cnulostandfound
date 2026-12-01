@@ -7,6 +7,7 @@ import {
 import { CATEGORIES } from '../data/mockData';
 import ItemThumbnail from './ItemThumbnail';
 import { getCollegeMessages } from '../utils/storageMigration';
+import { formatDaysRemainingLabel, formatLocalDate } from '../utils/dateUtils';
 
 export default function AdminDashboard({
   adminCollege,
@@ -46,7 +47,7 @@ export default function AdminDashboard({
 
     const resolvedPlace = newPlace.trim() || adminCollege;
     const now = new Date();
-    const dateStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    const dateStr = formatLocalDate(now);
 
     const newItem = {
       id: `CNU-${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}-${Math.floor(10 + Math.random() * 90)}`,
@@ -373,7 +374,7 @@ export default function AdminDashboard({
                               item.daysRemaining <= 5 ? 'bg-rose-100 text-rose-600' :
                               'bg-emerald-50 text-[#006838]'
                             }`}>
-                              {isReturned ? '수령 완료(반환)' : isDisposed ? '폐기 처리됨' : `D-${item.daysRemaining}`}
+                              {isReturned ? '수령 완료(반환)' : isDisposed ? '폐기 처리됨' : formatDaysRemainingLabel(item.daysRemaining)}
                             </span>
                             <span className="text-[11px] font-semibold text-slate-500">
                               {item.category}

@@ -1,11 +1,12 @@
-export const INITIAL_LOST_ITEMS = [
+import { getDateDaysAgo, STORAGE_PERIOD_DAYS } from "../utils/dateUtils";
+
+const SAMPLE_ITEMS_BASE = [
   {
     id: "CNU-2024-1117-01",
     title: "검정색 가죽 카드지갑 (전남대 학생증 포함)",
     category: "지갑/카드",
     place: "인문대학 1호관 앞",
     storageHub: "인문대학",
-    foundDate: "2024-11-17",
     daysRemaining: 11,
     isBlurred: true,
     status: "보관중",
@@ -18,7 +19,6 @@ export const INITIAL_LOST_ITEMS = [
     category: "이어폰/전자기기",
     place: "사회과학대학 203호 강의실",
     storageHub: "사회과학대학",
-    foundDate: "2024-11-16",
     daysRemaining: 8,
     isBlurred: false,
     status: "보관중",
@@ -31,7 +31,6 @@ export const INITIAL_LOST_ITEMS = [
     category: "우산",
     place: "경영대학(경제학부) 1층 로비",
     storageHub: "경영대학",
-    foundDate: "2024-11-18",
     daysRemaining: 13,
     isBlurred: false,
     status: "보관중",
@@ -44,7 +43,6 @@ export const INITIAL_LOST_ITEMS = [
     category: "보조배터리/충전기",
     place: "공과대학 7호관 열람실",
     storageHub: "공과대학",
-    foundDate: "2024-11-12",
     daysRemaining: 5,
     isBlurred: false,
     status: "보관중",
@@ -57,7 +55,6 @@ export const INITIAL_LOST_ITEMS = [
     category: "키링/액세서리",
     place: "도서관(백도) 1층 라운지 소파",
     storageHub: "인문대학",
-    foundDate: "2024-11-15",
     daysRemaining: 10,
     isBlurred: false,
     status: "보관중",
@@ -70,7 +67,6 @@ export const INITIAL_LOST_ITEMS = [
     category: "지갑/카드",
     place: "제2학생회관 앞 벤치",
     storageHub: "공과대학",
-    foundDate: "2024-11-17",
     daysRemaining: 12,
     isBlurred: true,
     status: "보관중",
@@ -83,7 +79,6 @@ export const INITIAL_LOST_ITEMS = [
     category: "기타",
     place: "간호대학 1층 로비",
     storageHub: "간호대학",
-    foundDate: "2024-11-17",
     daysRemaining: 6,
     isBlurred: false,
     status: "보관중",
@@ -96,7 +91,6 @@ export const INITIAL_LOST_ITEMS = [
     category: "우산",
     place: "농업생명과학대학 1층 현관",
     storageHub: "농업생명과학대학",
-    foundDate: "2024-11-17",
     daysRemaining: 14,
     isBlurred: false,
     status: "보관중",
@@ -109,7 +103,6 @@ export const INITIAL_LOST_ITEMS = [
     category: "보조배터리/충전기",
     place: "사범대학 1층 복도",
     storageHub: "사범대학",
-    foundDate: "2024-11-17",
     daysRemaining: 3,
     isBlurred: false,
     status: "보관중",
@@ -122,7 +115,6 @@ export const INITIAL_LOST_ITEMS = [
     category: "이어폰/전자기기",
     place: "생활과학대학 1층 휴게실",
     storageHub: "생활과학대학",
-    foundDate: "2024-11-17",
     daysRemaining: 9,
     isBlurred: false,
     status: "보관중",
@@ -135,7 +127,6 @@ export const INITIAL_LOST_ITEMS = [
     category: "키링/액세서리",
     place: "수의과대학 1층 복도",
     storageHub: "수의과대학",
-    foundDate: "2024-11-17",
     daysRemaining: 7,
     isBlurred: false,
     status: "보관중",
@@ -148,7 +139,6 @@ export const INITIAL_LOST_ITEMS = [
     category: "기타",
     place: "약학대학 1층 복도",
     storageHub: "약학대학",
-    foundDate: "2024-11-17",
     daysRemaining: 4,
     isBlurred: false,
     status: "보관중",
@@ -161,7 +151,6 @@ export const INITIAL_LOST_ITEMS = [
     category: "이어폰/전자기기",
     place: "예술대학 1층 로비",
     storageHub: "예술대학",
-    foundDate: "2024-11-17",
     daysRemaining: 12,
     isBlurred: false,
     status: "보관중",
@@ -174,7 +163,6 @@ export const INITIAL_LOST_ITEMS = [
     category: "지갑/카드",
     place: "의과대학 1층 로비",
     storageHub: "의과대학",
-    foundDate: "2024-11-17",
     daysRemaining: 8,
     isBlurred: true,
     status: "보관중",
@@ -187,7 +175,6 @@ export const INITIAL_LOST_ITEMS = [
     category: "기타",
     place: "자연과학대학 1층 로비",
     storageHub: "자연과학대학",
-    foundDate: "2024-11-17",
     daysRemaining: 11,
     isBlurred: false,
     status: "보관중",
@@ -200,7 +187,6 @@ export const INITIAL_LOST_ITEMS = [
     category: "보조배터리/충전기",
     place: "AI융합대학 1층 라운지",
     storageHub: "AI융합대학",
-    foundDate: "2024-11-17",
     daysRemaining: 5,
     isBlurred: false,
     status: "보관중",
@@ -208,5 +194,18 @@ export const INITIAL_LOST_ITEMS = [
     caution: "보관 기한이 5일 남았습니다. 단자 구성과 브랜드명을 확인한 뒤 전달합니다."
   }
 ];
+
+export const SAMPLE_DAYS_BY_ID = Object.fromEntries(
+  SAMPLE_ITEMS_BASE.map((item) => [item.id, item.daysRemaining])
+);
+
+export function getInitialLostItems() {
+  return SAMPLE_ITEMS_BASE.map((item) => ({
+    ...item,
+    foundDate: getDateDaysAgo(STORAGE_PERIOD_DAYS - item.daysRemaining)
+  }));
+}
+
+export const INITIAL_LOST_ITEMS = getInitialLostItems();
 
 export const CATEGORIES = ["전체", "지갑/카드", "이어폰/전자기기", "우산", "보조배터리/충전기", "키링/액세서리", "기타"];

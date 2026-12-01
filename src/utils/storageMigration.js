@@ -1,4 +1,10 @@
 import { COLLEGES } from "../data/colleges";
+import { SAMPLE_DAYS_BY_ID } from "../data/mockData";
+import {
+  computeDaysRemaining,
+  getDateDaysAgo,
+  STORAGE_PERIOD_DAYS
+} from "./dateUtils";
 
 export const SAMPLE_SIX_COLLEGE_MAP = {
   "CNU-2024-1117-01": "인문대학",
@@ -35,12 +41,24 @@ export function migrateStoredItems(rawItems) {
   if (!Array.isArray(rawItems)) return [];
   return rawItems.map((item) => {
     const resolvedCollege = resolveCollegeFromLegacyItem(item);
-    if (item.storageHub === resolvedCollege) {
-      return item;
+
+    // Built-in sample items always keep their intended remaining days & matching foundDate relative to today
+    if (Object.prototype.hasOwnProperty.call(SAMPLE_DAYS_BY_ID, item.id)) {
+      const sampleDays = SAMPLE_DAYS_BY_ID[item.id];
+      return {
+        ...item,
+        storageHub: resolvedCollege,
+        daysRemaining: sampleDays,
+        foundDate: getDateDaysAgo(STORAGE_PERIOD_DAYS - sampleDays)
+      };
     }
+
+    // Custom / admin-registered / legacy stored items: compute daysRemaining from foundDate if valid
+    const computedDays = computeDaysRemaining(item.foundDate, item.daysRemaining);
     return {
       ...item,
-      storageHub: resolvedCollege
+      storageHub: resolvedCollege,
+      daysRemaining: computedDays
     };
   });
 }

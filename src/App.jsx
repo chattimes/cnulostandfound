@@ -8,7 +8,7 @@ import ItemDetailModal from './components/ItemDetailModal';
 import BottomNav from './components/BottomNav';
 import AdminDashboard from './components/AdminDashboard';
 import AdminAuthGate from './components/AdminAuthGate';
-import { INITIAL_LOST_ITEMS } from './data/mockData';
+import { getInitialLostItems } from './data/mockData';
 import { COLLEGES } from './data/colleges';
 import {
   migrateStoredItems,
@@ -37,7 +37,7 @@ function readStoredItems() {
   } catch (e) {
     console.error(e);
   }
-  return INITIAL_LOST_ITEMS;
+  return getInitialLostItems();
 }
 
 function readStoredMessages() {
@@ -99,7 +99,7 @@ export default function App() {
     const handleStorageChange = (e) => {
       if (e.key === STORAGE_ITEMS_KEY || e.key === null) {
         if (e.newValue === null) {
-          setItems(INITIAL_LOST_ITEMS);
+          setItems(getInitialLostItems());
         } else {
           try {
             const parsed = JSON.parse(e.newValue);
@@ -180,7 +180,7 @@ export default function App() {
     if (window.confirm("시연 데이터를 초기 상태로 리셋하시겠습니까?")) {
       localStorage.removeItem(STORAGE_ITEMS_KEY);
       localStorage.removeItem(STORAGE_MESSAGES_KEY);
-      setItems(INITIAL_LOST_ITEMS);
+      setItems(getInitialLostItems());
       setMessages({});
       setAttachedItem(null);
       setSelectedItem(null);

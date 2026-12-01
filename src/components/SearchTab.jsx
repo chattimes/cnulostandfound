@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { CATEGORIES } from '../data/mockData';
 import { COLLEGES } from '../data/colleges';
+import { formatDaysRemainingLabel } from '../utils/dateUtils';
 import ItemThumbnail from './ItemThumbnail';
 
 export default function SearchTab({
@@ -189,11 +190,11 @@ export default function SearchTab({
                         </span>
                       ) : (
                         <span className={`text-[10.5px] font-black px-2 py-0.5 rounded-full shadow-xs flex items-center space-x-1 ${isUrgent
-                          ? 'bg-rose-500 text-white animate-pulse'
+                          ? 'bg-rose-500 text-white'
                           : 'bg-white/95 text-[#006838]'
                           }`}>
                           <Clock className="w-3 h-3" />
-                          <span>{isUrgent ? `⚠️ D-${item.daysRemaining}` : `D-${item.daysRemaining}`}</span>
+                          <span>{formatDaysRemainingLabel(item.daysRemaining)}</span>
                         </span>
                       )}
                     </div>
